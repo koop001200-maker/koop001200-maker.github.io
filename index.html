@@ -1059,11 +1059,9 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   </div>
   <div class="rule"></div>
   <button class="btn" id="btn-start">ابدأ اللعب</button>
-  <button class="btn ghost joinbar" id="btn-join" type="button">📱 عندك رمز؟ انضمّ بجوالك</button>
   <div class="bankline">
     <button class="btn ghost small themebtn" type="button">داكن</button>
     <button class="btn ghost small" id="btn-fs" type="button">⛶ شاشة كاملة</button>
-    <button class="btn ghost small mpbtn" type="button">📱 الجوالات<span class="mpc"></span></button>
   </div>
   <p class="hint">اضغط <b>مسافة</b> للبدء · شغّل الصوت لتجربة كاملة</p>
 </section>
@@ -1089,17 +1087,8 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <h2 class="h2" id="nm-h2">الفِرق</h2>
   <p class="h3" id="nm-h3">اكتب اسماً أو اضغط 🔄 لاسم آخر · لكل فريق رقمه ولونه ورمزه الثابت</p>
   <div class="setup" id="setup"></div>
-  <div class="mproom" id="mp-room" style="display:none">
-    <div class="mpqr"></div>
-    <div class="mpri">
-      <div class="mprt">📱 العبوا بجوالاتكم: افتحوا <b class="mpurl"></b> واضغطوا «انضمّ بجوالك» واكتبوا الرمز</div>
-      <div class="mpcode"></div>
-      <div class="mpst"></div>
-    </div>
-  </div>
   <div style="display:flex;gap:.8rem;margin-top:1rem">
     <button class="btn ghost" data-back="s-count">رجوع</button>
-    <button class="btn ghost mpbtn" type="button">📱 اربطوا الجوالات<span class="mpc"></span></button>
     <button class="btn" id="btn-len">التالي</button>
   </div>
 </section>
@@ -1109,6 +1098,15 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <p class="kicker">الإعداد ٣ من ٣</p>
   <h2 class="h2">السباق إلى كم؟</h2>
   <div class="countgrid" id="lengrid"></div>
+  <div class="mproom" id="mp-room" style="display:none">
+    <div class="mpqr"></div>
+    <div class="mpri">
+      <div class="mprt">📱 كل لاعب بجواله: امسحوا الباركود، ثم اختاروا <b>فريقكم أو اسمكم</b>، وأجيبوا واختاروا واستعملوا كل المساعدات من الجوال</div>
+      <div class="mpcode"></div><div class="mpurl" style="font-size:.9rem;opacity:.75"></div>
+      <div class="mpst"></div>
+    </div>
+  </div>
+  <div class="mpppl" id="mp-ppl-in"></div>
   <div class="setn devnote" id="lobby-devtime"></div>
   <div class="setn devnote" id="lobby-feats"></div>
   <div class="lobbybtns">
@@ -1171,7 +1169,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
     <div class="rl"><b class="gold">العزيمة</b> ⚡: من تأخّر ٣٠٠ نقطة فأكثر تدور له قبل سؤاله <b>عجلة العزيمة</b>: مضاعفة، خطف، قفل مساعدات المتصدّر… <b>ثلاث مرّات فقط</b> لكل فريق في المسابقة الواحدة، وبشرط أن يستحقها.</div>
     <div class="rl"><b class="risk">العَقَبة</b> كل أربع جولات: الصحيحة <b>٠</b>، والخطأ يدير <b>عجلة العقوبة</b>، ولا مساعدات فيها.</div>
     <div class="rl"><b class="gold">🎁 جولة المكافآت</b> كل عشر جولات: لكل فريق عجلة مكافآت. المفاتيح: <b>١–٤</b> للإجابة · <b>٦ ٧ ٨ ٩</b> للمساعدات · <b>٠</b> للسرقة · <b>المسافة</b> للمتابعة.</div>
-    <div class="rl"><b class="gold">📱 الجوالات</b> (اختيارية): في شاشة الفرق يظهر رمز الغرفة؛ يفتح كل لاعب الموقع في جواله ويضغط «انضمّ بجوالك» ويكتب الرمز (أو يمسح المربّع)، ثم يختار فريقه. في دوركم يظهر السؤال والإجابات والمساعدات على جوالكم، وفي دور غيركم زرّ <b>🎯</b> للسرقة، ورهان الختام يُسجَّل من الجوال <b>سرّاً</b>. وجوال <b>المقدّم</b> يعرض الإجابات وينتقل إلى التالي. والمفاتيح تعمل كالعادة.</div>
+    <div class="rl"><b class="gold">📱 الجوالات</b> (اختيارية): في شاشة السباق (بعد اختيار الفرق) يظهر باركود؛ يمسحه كل لاعب بجواله ثم يختار فريقه أو اسمه. في دوركم يظهر السؤال والإجابات والمساعدات على جوالكم، وفي دور غيركم زرّ <b>🎯</b> للسرقة، ورهان الختام يُسجَّل من الجوال <b>سرّاً</b>. وجوال <b>المقدّم</b> يعرض الإجابات وينتقل إلى التالي. والمفاتيح تعمل كالعادة.</div>
   </div>
   </details>
 </section>
@@ -1373,7 +1371,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
         <div class="mpurl"></div>
         <button class="btn ghost small" id="mp-retry" type="button" style="display:none">إعادة المحاولة</button>
         <ol class="mpsteps">
-          <li>افتحوا الموقع في الجوال واضغطوا <b>«انضمّ بجوالك»</b> واكتبوا الرمز — أو امسحوا المربّع بالكاميرا</li>
+          <li>امسحوا <b>الباركود</b> بكاميرا الجوال</li>
           <li>يختار كل جوال <b>فريقه</b> — ويصحّ أكثر من جوال للفريق الواحد</li>
           <li>في دوركم: <b>السؤال والإجابات والمساعدات</b> على جوالكم · وفي دور غيركم <b>🎯 السرقة</b></li>
           <li>جوال <b>🎙️ المقدّم</b> يعرض الإجابات وينتقل إلى التالي</li>
@@ -12896,7 +12894,7 @@ $("#btn-start").onclick=startFlow;
 $("#btn-set").onclick=()=>{S.tick();updateHome();$("#setmodal").hidden=false;};
 $("#set-x").onclick=()=>{$("#setmodal").hidden=true;};
 $("#setmodal").onclick=e=>{if(e.target.id==="setmodal")$("#setmodal").hidden=true;};
-$("#btn-len").onclick=()=>{S.tick();buildLens();syncSetSum();show("s-lobby");};
+$("#btn-len").onclick=()=>{S.tick();buildLens();syncSetSum();show("s-lobby");mpStart();};
 $$("[data-back]").forEach(b=>b.onclick=()=>{S.tick();show(b.dataset.back);});
 $("#btn-go").onclick=()=>{
   if(G.busy&&G.running)return;
@@ -13160,10 +13158,12 @@ function mpUI(){
   MP.cl.forEach(c=>{const k=c.team!=null&&G.players[c.team]?c.team:-1;if(!by.has(k))by.set(k,[]);by.get(k).push(c);});
   const who=L=>L.map(c=>esc(c.name||"جوال")+(c.pres?" 🎙️":"")).join("، ");
   $$("#setup .pcard").forEach((el,i)=>{const m=el.querySelector(".mpm"),L=by.get(i)||[];if(m)m.innerHTML=L.length?"📱 "+who(L):"";});
-  if(!mpOpen())return;
-  $("#mp-ppl").innerHTML=G.players.map(p=>{const L=by.get(p.i)||[];
+  const pplHtml=G.players.map(p=>{const L=by.get(p.i)||[];
     return `<span class="mpt" style="--pc:${p.color}">${p.icon} ${esc(p.name)}<small>${L.length?who(L):"لا جوال بعد"}</small></span>`;}).join("")
     +(by.has(-1)?`<span class="mpt" style="--pc:var(--gold)">🎙️ بلا فريق<small>${who(by.get(-1))}</small></span>`:"");
+  const inl=$("#mp-ppl-in");if(inl)inl.innerHTML=on?pplHtml:"";
+  if(!mpOpen())return;
+  $("#mp-ppl").innerHTML=pplHtml;
 }
 $$(".mpbtn").forEach(b=>b.onclick=openMP);
 $("#mp-x").onclick=closeMP;
@@ -13173,7 +13173,6 @@ function openJoin(){$("#jn").classList.add("on");$("#jn-err").textContent="";set
 function goJoin(){const v=$("#jn-code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(v.length<4){$("#jn-err").textContent="الرمز ٤ أحرف — تجده على الشاشة الكبيرة";return;}
   location.href=joinUrl(v);}
-$("#btn-join").onclick=openJoin;
 $("#jn-x").onclick=()=>$("#jn").classList.remove("on");
 $("#jn-go").onclick=goJoin;
 $("#jn-code").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();goJoin();}if(e.key==="Escape")$("#jn").classList.remove("on");};
