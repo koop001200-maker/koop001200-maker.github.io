@@ -919,7 +919,11 @@ html[data-theme="light"] .mpbox{background:#FBF8F0}
   background:rgba(201,162,39,.05);max-width:min(92vw,64rem)}
 .mproom .mpqr{width:7.5rem;height:7.5rem;padding:.5rem;border-radius:.6rem}
 .mpri{display:flex;flex-direction:column;gap:.1rem;min-width:0}
-.mprt{font-size:1.05rem;color:var(--bone-dim);line-height:1.6}
+.mprenew{align-self:flex-start;margin-top:.35rem;font:inherit;font-size:.9rem;font-weight:700;color:var(--bone-dim);background:none;border:.1rem solid var(--gold-dim);border-radius:2rem;padding:.25rem .9rem;cursor:pointer}
+.mprenew:hover{color:var(--gold-lit)}
+.mproom{border-style:solid;background:rgba(255,255,255,.35);box-shadow:0 .3rem 1.2rem rgba(0,0,0,.08)}
+.mpph{font:inherit;font-size:.95rem;font-weight:700;border:.1rem dashed var(--gold-dim);background:transparent;color:inherit;border-radius:.6rem;padding:.15rem .6rem;margin:.15rem .15rem 0;cursor:pointer}
+.mpph:hover{background:rgba(201,162,39,.15)}
 .mprt b{color:var(--bone);direction:ltr;unicode-bidi:isolate}
 .mproom .mpcode{font-size:2.6rem;line-height:1.15}
 .mproom .mpst{font-size:.9rem}
@@ -956,7 +960,9 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   padding:.2rem .8rem;font-weight:800;min-width:0;max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ctop .dot{flex:0 0 auto;width:.65rem;height:.65rem;border-radius:50%;background:var(--red-lit)}
 .ctop .dot.on{background:var(--emerald-lit)}
-.ctop .chg{margin-inline-start:auto;font:inherit;font-size:.85rem;color:var(--bone-dim);background:none;border:.1rem solid rgba(255,255,255,.2);border-radius:2rem;padding:.25rem .8rem}
+.ctop .chg+.chg{margin-inline-start:.4rem}
+.ctop .chg:first-of-type{margin-inline-start:auto}
+.ctop .chg{font:inherit;font-size:.85rem;color:var(--bone-dim);background:none;border:.1rem solid rgba(255,255,255,.2);border-radius:2rem;padding:.25rem .8rem}
 .cmain{display:flex;flex-direction:column;gap:.75rem}
 .cmain .btn{width:100%;font-size:1.25rem;padding:.9rem 1rem}
 .cmain .btn.ghost{font-size:1rem;padding:.65rem 1rem}
@@ -1101,9 +1107,9 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <div class="mproom" id="mp-room" style="display:none">
     <div class="mpqr"></div>
     <div class="mpri">
-      <div class="mprt">📱 كل لاعب بجواله: امسحوا الباركود، ثم اختاروا <b>فريقكم أو اسمكم</b>، وأجيبوا واختاروا واستعملوا كل المساعدات من الجوال</div>
-      <div class="mpcode"></div><div class="mpurl" style="font-size:.9rem;opacity:.75"></div>
+      <div class="mpcode"></div>
       <div class="mpst"></div>
+      <button type="button" class="mprenew" id="mp-renew">🔄 تجديد الغرفة</button>
     </div>
   </div>
   <div class="mpppl" id="mp-ppl-in"></div>
@@ -13063,6 +13069,8 @@ function mpAct(c,m){
   const its=i=>c.pres||(T!=null&&T===i)||G.solo;
   const wheel=$("#wheel").classList.contains("on"),bn=$("#banner").classList.contains("on");
   switch(m.a){
+    case "rename":{const nm=String(v||"").trim().slice(0,16);
+      if(nm&&T!=null&&P[T]){P[T].name=nm;const inp=$("#tn"+T);if(inp)inp.value=nm;mpPeople();MP.force=true;}break;}
     case "show":if(scr==="s-q"&&!bn&&!wheel&&G.phase==="reading"&&its(G.turn))showOpts();break;
     case "opt":if(scr==="s-q"&&G.phase==="answer"&&!snOpen()&&Number.isInteger(v)&&v>=0&&v<G.map.length
       &&its(G.sn&&G.sn.stage==="steal"?G.sn.by:G.turn))pressOpt(v);break;
@@ -13161,11 +13169,26 @@ function mpUI(){
   const pplHtml=G.players.map(p=>{const L=by.get(p.i)||[];
     return `<span class="mpt" style="--pc:${p.color}">${p.icon} ${esc(p.name)}<small>${L.length?who(L):"لا جوال بعد"}</small></span>`;}).join("")
     +(by.has(-1)?`<span class="mpt" style="--pc:var(--gold)">🎙️ بلا فريق<small>${who(by.get(-1))}</small></span>`:"");
-  const inl=$("#mp-ppl-in");if(inl)inl.innerHTML=on?pplHtml:"";
+  const inl=$("#mp-ppl-in");
+  if(inl){
+    const ph=L=>L.map(c=>`<button type="button" class="mpph" data-cid="${esc(c.id)}" title="اضغط لنقله إلى فريق آخر">📱 ${esc(c.name||"جوال")}${c.pres?" 🎙️":""}</button>`).join("");
+    inl.innerHTML=on?G.players.map(p=>`<span class="mpt" style="--pc:${p.color}">${p.icon} ${esc(p.name)}<small>${(by.get(p.i)||[]).length?"":"لا جوال بعد"}</small><div>${ph(by.get(p.i)||[])}</div></span>`).join("")
+      +(by.has(-1)?`<span class="mpt" style="--pc:var(--gold)">بلا فريق<div>${ph(by.get(-1))}</div></span>`:""):"";
+  }
   if(!mpOpen())return;
   $("#mp-ppl").innerHTML=pplHtml;
 }
 $$(".mpbtn").forEach(b=>b.onclick=openMP);
+/* تجديد الغرفة: رمز جديد وباركود جديد، ويحتاج كل جوال إلى مسحه من جديد */
+$("#mp-renew").onclick=()=>{S.tick();mpRestart(rid(4));};
+/* توزيع الجوالات من الشاشة الكبيرة: الضغط على جوال ينقله إلى الفريق التالي */
+$("#mp-ppl-in").onclick=e=>{
+  const b=e.target.closest("[data-cid]");if(!b)return;
+  const c=MP.cl.get(b.dataset.cid);if(!c||!G.players.length)return;
+  const nx=c.team==null?0:c.team+1;c.team=nx<G.players.length?nx:null;
+  S.tick();MP.net&&MP.net.send(mpTopic(MP.code)+"/s",{t:"asg",f:MP.me,n:++MP.n,id:c.id,team:c.team});
+  mpPeople();MP.force=true;
+};
 $("#mp-x").onclick=closeMP;
 $("#mp-retry").onclick=()=>mpRestart(MP.code);
 /* الانضمام برمز من أي جهاز (زرّ في الرئيسية) */
@@ -13208,6 +13231,10 @@ function ctlInit(){
 function ctlHello(hi){MPC.net&&MPC.net.send(mpTopic(MP_J)+"/c",{t:"me",f:MPC.me,n:++MPC.n,hi:hi?1:0,name:MPC.name,team:MPC.team,pres:MPC.pres});}
 function ctlSend(a,v){MPC.net&&MPC.net.send(mpTopic(MP_J)+"/c",{t:"act",f:MPC.me,n:++MPC.n,a,v});}
 function ctlGot(m){
+  if(m.t==="asg"){
+    if(m.id===MPC.me){MPC.team=Number.isInteger(m.team)?m.team:null;MPC.edit=false;ctlSave();ctlHello();vib(30);ctlRender();}
+    return;
+  }
   if(m.t!=="st"||!m.s)return;
   if(m.f!==MPC.hf){if(m.t0<MPC.ht0)return;MPC.hf=m.f;MPC.ht0=m.t0;MPC.hn=0;}
   if(m.n<=MPC.hn)return;MPC.hn=m.n;MPC.rx=Date.now();
@@ -13232,6 +13259,12 @@ function ctlClick(e){
     ctlSave();ctlHello();vib(30);return ctlRender();
   }
   if(a==="_code")return ctlGoCode();
+  if(a==="_ren"){
+    const cur=MPC.s&&MPC.team!=null&&MPC.s.teams[MPC.team]?MPC.s.teams[MPC.team][0]:"";
+    const nv=(prompt("اسم الفريق الجديد",cur)||"").trim().slice(0,16);
+    if(nv&&nv!==cur){ctlSend("rename",nv);vib(30);}
+    return;
+  }
   b.classList.add("tap");vib(25);ctlSend(a,v);
 }
 function ctlGoCode(){const v=($("#cj-code")||{}).value||"";const c=v.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4)location.href=joinUrl(c);}
@@ -13241,6 +13274,7 @@ function ctlRender(){
     +(t?`<span class="tm" style="--pc:${t[1]}">${t[2]} ${esc(t[0])}</span>`:"")
     +(MPC.pres?`<span class="tm">🎙️ المقدّم</span>`:"")
     +(!t&&!MPC.pres?`<span class="tm">${esc(CONFIG.name)}</span>`:"")
+    +(t&&MPC.ok&&!MPC.edit?`<button type="button" class="chg" data-a="_ren" title="غيّر اسم الفريق" aria-label="غيّر اسم الفريق">✏️</button>`:"")
     +(MPC.ok&&!MPC.edit&&(t||MPC.pres)?`<button type="button" class="chg" data-a="_edit">تغيير الفريق</button>`:"");
   const h=ctlView(),main=$("#ctl-main");
   if(h!==MPC.lastH){
@@ -13287,12 +13321,10 @@ const ctlMem=i=>(MPC.s.cl||[]).filter(c=>c[2]===i).map(c=>esc(c[1]||"جوال")+
 const ctlTeams=pick=>`<div class="cgrid">`+MPC.s.teams.map((t,i)=>{const m=ctlMem(i);
   return `<${pick?"button type=\"button\"":"div"} class="ctb${MPC.team===i?" on":""}"${pick?` data-a="_team" data-v="${i}"`:""} style="--pc:${t[1]}"><span>${t[2]}</span><span class="ctn">${esc(t[0])}${m?`<small>📱 ${m}</small>`:""}</span></${pick?"button":"div"}>`;}).join("")+`</div>`;
 function ctlJoinView(){
-  return `<div class="cjt">غرفة <span dir="ltr">${esc(MP_J)}</span></div><div class="cnote">دخلت الغرفة ✔ اكتب اسمك ثم اختر فريقك</div>
-    <label class="cjl">اسمك<input type="text" id="cj-name" maxlength="16" placeholder="يظهر للجميع" value="${esc(MPC.name)}"></label>
-    <div class="cjh">اختر فريقك</div>`+ctlTeams(true)
-    +`<label class="cjp"><input type="checkbox" id="cj-pres"${MPC.pa?" checked":""}>🎙️ وأنا المقدّم أيضاً: أعرض الإجابات وأنتقل للتالي</label>`
-    +cb("_pres","🎙️ مقدّم فقط بلا فريق",null,"ghost")
-    +`<p class="cnote">أسماء الفرق وعددها تُضبط على الشاشة الكبيرة، وتتحدّث هنا تلقائياً</p>`;
+  return `<div class="cjt">اختر فريقك</div>`+ctlTeams(true)
+    +`<label class="cjl">اسمك (اختياري)<input type="text" id="cj-name" maxlength="16" placeholder="يظهر للجميع" value="${esc(MPC.name)}"></label>`
+    +`<label class="cjp"><input type="checkbox" id="cj-pres"${MPC.pa?" checked":""}>🎙️ وأنا المقدّم أيضاً</label>`
+    +cb("_pres","🎙️ مقدّم فقط بلا فريق",null,"ghost");
 }
 function ctlWaitView(){
   const s=MPC.s,lob=s.scr==="s-lobby",t=MPC.team!=null?s.teams[MPC.team]:null;
