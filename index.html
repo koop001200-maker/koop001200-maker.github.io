@@ -1061,7 +1061,8 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <button class="btn" id="btn-start">ابدأ اللعب</button>
   <button class="btn ghost joinbar" id="btn-join" type="button">📱 عندك رمز؟ انضمّ بجوالك</button>
   <div class="bankline">
-    <button class="btn ghost small themebtn" type="button">فاتح</button>
+    <button class="btn ghost small themebtn" type="button">داكن</button>
+    <button class="btn ghost small" id="btn-fs" type="button">⛶ شاشة كاملة</button>
     <button class="btn ghost small mpbtn" type="button">📱 الجوالات<span class="mpc"></span></button>
   </div>
   <p class="hint">اضغط <b>مسافة</b> للبدء · شغّل الصوت لتجربة كاملة</p>
@@ -11304,6 +11305,22 @@ function setTheme(t){
 setTheme("light");
 $$(".themebtn").forEach(b=>b.onclick=()=>{
   S.tick();setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");});
+
+/* ==================== شاشة كاملة ==================== */
+(function(){
+  const el=document.documentElement,b=$("#btn-fs");
+  const can=!!(el.requestFullscreen||el.webkitRequestFullscreen);
+  if(!can){b.hidden=true;return;}        // مثل آيفون: المتصفح لا يدعمها
+  const on=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const sync=()=>{b.textContent=on()?"⛶ إنهاء الشاشة الكاملة":"⛶ شاشة كاملة";};
+  b.onclick=()=>{S.tick();
+    try{
+      if(on()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+      else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>toast("تعذّرت الشاشة الكاملة في هذا المتصفح"));}
+    }catch(e){toast("تعذّرت الشاشة الكاملة في هذا المتصفح");}
+  };
+  document.addEventListener("fullscreenchange",sync);document.addEventListener("webkitfullscreenchange",sync);sync();
+})();
 
 /* ==================== الرئيسية: رصيد البنك ==================== */
 function updateHome(){
