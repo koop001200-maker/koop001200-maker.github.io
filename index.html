@@ -36,18 +36,19 @@ body{
 
 /* ---------- الخلفية: زخرفة نجمية + توهج ---------- */
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
-  radial-gradient(120% 90% at 50% -20%, #0F3A2C 0%, #071522 46%, #04080E 100%);}
+  radial-gradient(120% 90% at 50% -20%, #14503B 0%, #0A2A2D 46%, #061219 100%);}
 #bg::before{
   content:"";position:absolute;inset:-10%;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='none' stroke='%23C9A227' stroke-width='1.1' opacity='.5'><path d='M80 8 96 40 132 44 108 70 116 108 80 90 44 108 52 70 28 44 64 40Z'/><path d='M80 24 90 46 114 49 97 66 102 90 80 79 58 90 63 66 46 49 70 46Z'/><rect x='8' y='8' width='144' height='144' transform='rotate(45 80 80)'/><circle cx='80' cy='80' r='58'/></g></svg>");
-  background-size:14rem 14rem; opacity:.055;
+  background-size:14rem 14rem; opacity:.07;
   animation:drift 90s linear infinite;
 }
 @keyframes drift{to{transform:translate(-14rem,-14rem)}}
 #bg::after{content:"";position:absolute;inset:0;
-  background:radial-gradient(60% 45% at 50% 118%, rgba(201,162,39,.20), transparent 70%);}
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'><g fill='%23C9A227' opacity='.16'><rect x='34' y='44' width='12' height='76'/><path d='M32 44h16L40 22Z'/><rect x='30' y='60' width='20' height='4'/><path d='M110 120V94a70 70 0 0 1 140 0V120Z'/><rect x='179' y='12' width='2' height='16'/><circle cx='180' cy='10' r='4'/><path d='M270 120V104a24 24 0 0 1 48 0V120Z'/><path d='M330 120V108a18 18 0 0 1 36 0V120Z'/><rect x='400' y='50' width='12' height='70'/><path d='M398 50h16L406 28Z'/><rect x='396' y='66' width='20' height='4'/><path d='M440 120V100a40 40 0 0 1 80 0V120Z'/><rect x='479' y='46' width='2' height='14'/><rect x='560' y='56' width='12' height='64'/><path d='M558 56h16L566 34Z'/><rect x='0' y='112' width='600' height='8'/></g></svg>") bottom center/min(60rem,100vw) auto repeat-x,
+   radial-gradient(60% 45% at 50% 118%, rgba(201,162,39,.20), transparent 70%);}
 #vig{position:fixed;inset:0;z-index:60;pointer-events:none;
-  box-shadow:inset 0 0 22vmin rgba(0,0,0,.75)}
+  box-shadow:inset 0 0 22vmin rgba(0,0,0,.5)}
 
 /* ---------- الشاشات ---------- */
 .screen{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;
@@ -308,9 +309,10 @@ html[data-theme="light"]{
   --emerald:#0F5132; --emerald-lit:#0E7A52; --red:#A8291C; --red-lit:#A8291C;
 }
 html[data-theme="light"] #bg{background:
-  radial-gradient(120% 90% at 50% -20%, #E9F0E6 0%, #F6F2E7 48%, #EDE6D6 100%)}
+  radial-gradient(120% 90% at 50% -20%, #DDEBE0 0%, #F6F2E7 48%, #EBE2CC 100%)}
 html[data-theme="light"] #bg::before{opacity:.10}
-html[data-theme="light"] #bg::after{background:radial-gradient(60% 45% at 50% 118%, rgba(154,119,20,.14), transparent 70%)}
+html[data-theme="light"] #bg::after{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'><g fill='%230F5132' opacity='.075'><rect x='34' y='44' width='12' height='76'/><path d='M32 44h16L40 22Z'/><rect x='30' y='60' width='20' height='4'/><path d='M110 120V94a70 70 0 0 1 140 0V120Z'/><rect x='179' y='12' width='2' height='16'/><circle cx='180' cy='10' r='4'/><path d='M270 120V104a24 24 0 0 1 48 0V120Z'/><path d='M330 120V108a18 18 0 0 1 36 0V120Z'/><rect x='400' y='50' width='12' height='70'/><path d='M398 50h16L406 28Z'/><rect x='396' y='66' width='20' height='4'/><path d='M440 120V100a40 40 0 0 1 80 0V120Z'/><rect x='479' y='46' width='2' height='14'/><rect x='560' y='56' width='12' height='64'/><path d='M558 56h16L566 34Z'/><rect x='0' y='112' width='600' height='8'/></g></svg>") bottom center/min(60rem,100vw) auto repeat-x,
+   radial-gradient(60% 45% at 50% 118%, rgba(154,119,20,.14), transparent 70%)}
 html[data-theme="light"] #vig{box-shadow:inset 0 0 18vmin rgba(120,105,70,.16)}
 html[data-theme="light"] .btn{color:#FFF8E3;
   background:linear-gradient(175deg,#C9A227,#9A7714 58%,#6E5410);
@@ -1007,6 +1009,11 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 .ctop .dot.on{background:var(--emerald-lit)}
 .ctop .chg+.chg{margin-inline-start:.4rem}
 .ctop .chg:first-of-type{margin-inline-start:auto}
+.ctop .chg.fsb{font-size:1.1rem;padding:.15rem .55rem;line-height:1.4;margin-inline-start:.4rem}
+.ctop .chg:first-of-type.fsb{margin-inline-start:auto}
+.ctop{flex-wrap:nowrap}
+.ctop .chg{flex:0 0 auto;white-space:nowrap;padding:.25rem .65rem}
+.ctop .tm{flex:0 1 auto;max-width:none}
 .ctop .chg{font:inherit;font-size:.85rem;color:var(--bone-dim);background:none;border:.1rem solid rgba(255,255,255,.2);border-radius:2rem;padding:.25rem .8rem}
 .cmain{display:flex;flex-direction:column;gap:.75rem}
 .cmain .btn{width:100%;font-size:1.25rem;padding:.9rem 1rem}
@@ -13354,6 +13361,7 @@ function ctlClick(e){
     ctlSave();ctlHello();vib(30);return ctlRender();
   }
   if(a==="_code")return ctlGoCode();
+  if(a==="_fs"){try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const el=document.documentElement,r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(x){}return;}
   if(a==="_ren"){
     const cur=MPC.s&&MPC.team!=null&&MPC.s.teams[MPC.team]?MPC.s.teams[MPC.team][0]:"";
     const nv=(prompt("اسم الفريق الجديد",cur)||"").trim().slice(0,16);
@@ -13363,6 +13371,10 @@ function ctlClick(e){
   b.classList.add("tap");vib(25);ctlSend(a,v);
 }
 function ctlGoCode(){const v=($("#cj-code")||{}).value||"";const c=v.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4)location.href=joinUrl(c);}
+const FS_OK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+document.addEventListener("fullscreenchange",()=>{if(document.body.classList.contains("ctl"))ctlRender();});
+document.addEventListener("webkitfullscreenchange",()=>{if(document.body.classList.contains("ctl"))ctlRender();});
 function ctlRender(){
   const s=MPC.s,P=s?s.teams:[],t=MPC.team!=null?P[MPC.team]:null;
   $("#ctl-top").innerHTML=`<span class="dot${MPC.ok?" on":""}"></span>`
@@ -13370,7 +13382,8 @@ function ctlRender(){
     +(MPC.pres?`<span class="tm">🎙️ المقدّم</span>`:"")
     +(!t&&!MPC.pres?`<span class="tm">${esc(CONFIG.name)}</span>`:"")
     +(t&&MPC.ok&&!MPC.edit?`<button type="button" class="chg" data-a="_ren" title="غيّر اسم الفريق" aria-label="غيّر اسم الفريق">✏️</button>`:"")
-    +(MPC.ok&&!MPC.edit&&(t||MPC.pres)?`<button type="button" class="chg" data-a="_edit">تغيير الفريق</button>`:"");
+    +(MPC.ok&&!MPC.edit&&(t||MPC.pres)?`<button type="button" class="chg" data-a="_edit">تغيير</button>`:"")
+    +(FS_OK?`<button type="button" class="chg fsb" data-a="_fs" title="شاشة كاملة" aria-label="شاشة كاملة">${fsOn()?"🗗":"⛶"}</button>`:"");
   const h=ctlView(),main=$("#ctl-main");
   if(h!==MPC.lastH){
     const keep=$$("#ctl-main input").map(i=>[i.id,i.type==="checkbox"?i.checked:i.value,document.activeElement===i]);
