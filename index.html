@@ -471,8 +471,7 @@ html[data-theme="light"] .rules{background:rgba(255,255,255,.6)}
 .nbs{display:flex;flex-wrap:wrap;gap:.5rem;overflow:auto;padding:.2rem}
 .nb{font-family:inherit;font-size:1.05rem;font-weight:800;padding:.5rem .9rem;border-radius:.6rem;border:.1rem solid var(--gold-dim);background:rgba(201,162,39,.08);color:var(--bone,#eee);cursor:pointer}
 .nb:hover,.nb.on{background:rgba(201,162,39,.28);color:var(--gold-lit)}
-.mgrb{position:fixed;top:.6rem;left:.6rem;z-index:25;font-size:1.2rem;padding:.35rem .6rem;border-radius:.7rem;border:.1rem solid var(--gold-dim);background:rgba(0,0,0,.55);color:var(--gold-lit);cursor:pointer;font-family:inherit}
-.mgrb[hidden],.npk[hidden]{display:none}
+.npk[hidden]{display:none}
 .mgl{display:flex;flex-direction:column;gap:.5rem;overflow:auto}
 .mgr{display:flex;gap:.4rem;align-items:center}
 .mgr input,.mgadd input{flex:1;min-width:0;font-family:inherit;font-size:1.05rem;font-weight:800;padding:.45rem .6rem;border-radius:.6rem;border:.1rem solid var(--gold-dim);background:rgba(255,255,255,.06);color:inherit}
@@ -680,7 +679,7 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
 .pl .nm.pn{flex:none;width:100%;text-align:center;font-size:1.1rem;line-height:1.25;white-space:normal;overflow:hidden;text-overflow:clip;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 @media (max-aspect-ratio:1/1){
-  .qtop{flex-wrap:wrap;row-gap:.2rem;left:3.6rem}
+  .qtop{flex-wrap:wrap;row-gap:.2rem}
   #turnbar{order:3;flex:1 1 100%;font-size:1.05rem}
   .pl .pf{display:none}
   .pl .nm.pn{font-size:.82rem;min-height:3.75em;-webkit-line-clamp:3;overflow-wrap:break-word}
@@ -1316,7 +1315,6 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <div class="lb" id="se-lb"></div>
 </section>
 
-<button type="button" id="btn-mgr" class="mgrb" title="إدارة الفرق" aria-label="إدارة الفرق" hidden>👥</button>
 <div class="npk" id="mgr" hidden><div class="npp"><div class="nph"><b id="mgr-t">إدارة الفرق</b><button type="button" class="npx" id="mgr-x" aria-label="إغلاق">✕</button></div>
   <div id="mgr-list" class="mgl"></div>
   <div class="mgadd"><input id="mgr-in" maxlength="16" placeholder="اسم فريق جديد"><button type="button" class="nb" id="mgr-pk" hidden>👤</button><button type="button" class="nb" id="mgr-add">＋ إضافة</button></div>
@@ -1398,6 +1396,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 <div id="dev" role="dialog" aria-modal="true" aria-label="خيارات المطوّر">
   <div class="dbox">
     <div class="dhead"><b>🛠️ خيارات المطوّر</b><button class="dx" id="dev-x" type="button" aria-label="إغلاق">✕</button></div>
+    <button class="btn ghost small" id="dev-mgr" type="button" style="margin:.2rem auto .6rem;display:block">👥 إدارة الفرق (الأسماء · حذف · إضافة)</button>
     <div class="dlock" id="dev-lock">
       <p>أدخل الرمز لفتح الخيارات</p>
       <input id="dev-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز المطوّر">
@@ -12790,7 +12789,6 @@ syncFeats();
 /* ==================== إدارة الفرق أثناء اللعب ==================== */
 const MGR_MAX=6;
 function mgrOpen(){return !G.solo&&G.running;}
-function mgrSync(){const b=$("#btn-mgr");if(b)b.hidden=!mgrOpen()||!$("#s-q").classList.contains("on")&&!$("#s-board").classList.contains("on")&&!$("#s-rev").classList.contains("on");}
 function mgrFinal(){return !!(G.tb||G.fin);}
 function mgrCount(){const pd=G.pend||{del:[],add:[]};return G.players.length-pd.del.length+pd.add.length;}
 function mgrDraw(){
@@ -12855,7 +12853,7 @@ function applyPending(){
   toast("تم تحديث الفرق");
 }
 const mgrShow=()=>{$("#mgr").hidden=false;mgrDraw();};
-$("#btn-mgr").onclick=()=>{S.tick();mgrShow();};
+$("#dev-mgr").onclick=()=>{S.tick();mgrShow();};
 $("#mgr-x").onclick=()=>{$("#mgr").hidden=true;};
 $("#mgr").onclick=e=>{if(e.target.id==="mgr")$("#mgr").hidden=true;};
 $("#mgr-add").onclick=()=>{
@@ -12865,7 +12863,6 @@ $("#mgr-add").onclick=()=>{
   (G.pend||(G.pend={del:[],add:[]})).add.push(v);inp.value="";S.tick();mgrCommit();
 };
 $("#mgr-pk").onclick=()=>pickName("",n=>{$("#mgr-in").value=n;});
-setInterval(mgrSync,500);
 
 /* ==================== الأزرار ==================== */
 function startFlow(){audio();S.buzz();G.solo=false;show("s-count");}
