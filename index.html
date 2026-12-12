@@ -488,6 +488,36 @@ html[data-theme="light"] .nph{color:#7A5C0C}
 .mgr.del input{text-decoration:line-through;opacity:.5}
 .mgr .tag{font-size:.8rem;opacity:.75}
 .mgadd{display:flex;gap:.4rem}
+#btn-fs{position:fixed;top:.3rem;left:.3rem;z-index:400;width:1.9rem;height:1.9rem;padding:0;border-radius:.5rem;border:.08rem solid var(--gold-dim);background:rgba(255,255,255,.55);color:var(--bone);font-size:1.05rem;line-height:1;cursor:pointer;opacity:.75;font-family:inherit}
+#btn-fs:hover{opacity:1}
+#btn-fs[hidden]{display:none}
+body.ctl #btn-fs{display:none}
+.guide{width:100%;display:flex;flex-direction:column;gap:.8rem;text-align:center}
+.gd-tabs{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}
+.gd-tab{font:inherit;font-size:.95rem;font-weight:800;padding:.3rem .7rem;border-radius:2rem;border:.1rem solid var(--gold-dim);background:transparent;color:inherit;cursor:pointer}
+.gd-tab.on{background:rgba(201,162,39,.28);color:var(--gold-lit);border-color:var(--gold)}
+.gd-card{display:flex;flex-direction:column;gap:.7rem;align-items:center;padding:.4rem .2rem}
+.gd-big{font-size:3rem;line-height:1}
+.gd-h{font-size:1.45rem;font-weight:900;color:var(--gold-lit)}
+.gd-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem;font-size:1.1rem;font-weight:600;line-height:1.6}
+.gd-demo{width:100%;border:.12rem dashed var(--gold-dim);border-radius:1rem;padding:.8rem;display:flex;flex-direction:column;gap:.6rem;align-items:center;background:rgba(201,162,39,.06)}
+.gd-btns{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
+.gd-b{font:inherit;font-size:1rem;font-weight:800;padding:.45rem .9rem;border-radius:.7rem;border:.1rem solid var(--gold-dim);background:rgba(201,162,39,.12);color:inherit;cursor:pointer}
+.gd-b:hover,.gd-b.on{background:rgba(201,162,39,.32)}
+.gd-out{min-height:2.6em;font-size:1.15rem;font-weight:800;line-height:1.5}
+.gd-bar{width:100%;height:.9rem;border-radius:1rem;background:rgba(0,0,0,.12);overflow:hidden}
+.gd-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-lit));transition:width .35s}
+.gd-nav{display:flex;justify-content:space-between;gap:.6rem}
+.gd-steps{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;align-items:center}
+.gd-step{border:.1rem solid var(--gold-dim);border-radius:.8rem;padding:.4rem .7rem;font-weight:800;opacity:.45;transition:.2s}
+.gd-step.on{opacity:1;background:rgba(201,162,39,.25)}
+.gd-keys{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;width:100%}
+.gd-key{display:flex;align-items:center;gap:.5rem;border:.1rem solid var(--gold-dim);border-radius:.7rem;padding:.4rem .6rem;font-weight:700}
+.gd-key b{min-width:2.6rem;text-align:center;padding:.1rem .4rem;border-radius:.4rem;background:rgba(201,162,39,.25)}
+.gd-dots{display:flex;gap:.4rem;justify-content:center;font-size:1.6rem}
+.gd-range{width:100%}
+html[data-theme="light"] #btn-fs{background:rgba(255,255,255,.8)}
+html[data-theme="light"] .gd-bar{background:rgba(0,0,0,.1)}
 .cyc:hover{background:rgba(201,162,39,.24)}
 .cyc:focus-visible{outline:.2rem solid var(--gold-lit);outline-offset:.15rem}
 
@@ -1067,7 +1097,6 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <button class="btn" id="btn-start">ابدأ اللعب</button>
   <div class="bankline">
     <button class="btn ghost small themebtn" type="button">داكن</button>
-    <button class="btn ghost small" id="btn-fs" type="button">⛶ شاشة كاملة</button>
   </div>
   <p class="hint">اضغط <b>مسافة</b> للبدء · شغّل الصوت لتجربة كاملة</p>
 </section>
@@ -1163,21 +1192,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
       <span class="setn dim">يُحفظ تلقائياً مكانك للعبة القادمة</span></div>
   </div>
   </div></div>
-  <details class="fold" id="fold-rules">
-  <summary><span class="fh">📖 شرح اللعبة</span><span class="fsum">اضغط للعرض · ويُفتح أثناء الأسئلة من زرّ 📖</span></summary>
-  <div class="rules" id="rules-main">
-    <div class="rl">كل سؤال <b>١٠٠ نقطة</b>. من يبلغ الهدف تُكمَل الجولة ثم يفوز المتصدّر، وعند التعادل <b>سؤال الحسم</b>.</div>
-    <div class="rl">اقرأ السؤال على الفريق، ثم اضغط <b>اعرض الإجابات</b> (أو المسافة) فيبدأ الوقت. لكل فريق <b>رقمه ولونه ورمزه</b> الثابت.</div>
-    <div class="rl">المساعدات: ⏸️ إيقاف الوقت <b>−٢٠</b> · 💡 تلميحة <b>−٧٠</b> ومعها ١٠ ثوانٍ · ✂️ حذف إجابتين (وفي الثلاثة خيارات: إجابة) <b>−٥٠</b> · ✖️ المضاعفة <b>٢٠٠</b> والخطأ <b>−٥٠</b></div>
-    <div class="rl"><b class="gold">🎯 السرقة</b> (زرّ 🎯 عند اسم الفريق في الأسفل، أو مفتاح <b>٠</b>): يستعملها المنافس في سؤال غيره قبل أن يجيب ويستعين: صح <b>+٥٠</b> وصاحب السؤال <b>٠</b>، وخطأ <b>−٥٠</b> ويعود السؤال لصاحبه بنقاطه كاملة. لا مساعدات بعد السرقة.</div>
-    <div class="rl">لكل فريق مساعدة من كل نوع، و<b>تتجدّد كل خمس جولات</b>. والمضاعِفات لا تجتمع: يُحتسب <b>أعلاها</b> فقط.</div>
-    <div class="rl"><b>الكومبو</b>: الثانية المتتالية ×١٫١ ثم يزيد ٠٫١ حتى <b>×١٫٥</b>. ومن انتهى وقته فسؤاله التالي <b>×٠٫٩</b>.</div>
-    <div class="rl"><b class="gold">العزيمة</b> ⚡: من تأخّر ٣٠٠ نقطة فأكثر تدور له قبل سؤاله <b>عجلة العزيمة</b>: مضاعفة، خطف، قفل مساعدات المتصدّر… <b>ثلاث مرّات فقط</b> لكل فريق في المسابقة الواحدة، وبشرط أن يستحقها.</div>
-    <div class="rl"><b class="risk">العَقَبة</b> كل أربع جولات: الصحيحة <b>٠</b>، والخطأ يدير <b>عجلة العقوبة</b>، ولا مساعدات فيها.</div>
-    <div class="rl"><b class="gold">🎁 جولة المكافآت</b> كل عشر جولات: لكل فريق عجلة مكافآت. المفاتيح: <b>١–٤</b> للإجابة · <b>٦ ٧ ٨ ٩</b> للمساعدات · <b>٠</b> للسرقة · <b>المسافة</b> للمتابعة.</div>
-    <div class="rl"><b class="gold">📱 الجوالات</b> (اختيارية): في شاشة السباق (بعد اختيار الفرق) يظهر باركود؛ يمسحه كل لاعب بجواله ثم يختار فريقه أو اسمه. في دوركم يظهر السؤال والإجابات والمساعدات على جوالكم، وفي دور غيركم زرّ <b>🎯</b> للسرقة، ورهان الختام يُسجَّل من الجوال <b>سرّاً</b>. وجوال <b>المقدّم</b> يعرض الإجابات وينتقل إلى التالي. والمفاتيح تعمل كالعادة.</div>
-  </div>
-  </details>
+  <button type="button" class="btn ghost setbtn" id="btn-guide"><span class="fh">📖 شرح اللعبة</span><span class="fsum">جولة تفاعلية قصيرة · جرّب بنفسك</span></button>
 </section>
 
 <!-- ===== 4ب. التحدّي الفردي ===== -->
@@ -1333,6 +1348,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <div id="mgr-list" class="mgl"></div>
   <div class="mgadd"><input id="mgr-in" maxlength="16" placeholder="اسم فريق جديد"><button type="button" class="nb" id="mgr-pk" hidden>👤</button><button type="button" class="nb" id="mgr-add">＋ إضافة</button></div>
   <p class="h3" id="mgr-note"></p></div></div>
+<button type="button" id="btn-fs" title="شاشة كاملة" aria-label="شاشة كاملة">⛶</button>
 <div class="strip" id="strip"></div>
 <div id="banner"><div class="bt" id="bt"></div><div class="bs" id="bs"></div></div>
 <div id="toast"></div>
@@ -1362,8 +1378,8 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 <div id="help" role="dialog" aria-modal="true" aria-label="شرح اللعبة">
   <div class="dbox hbox">
     <div class="dhead"><span>📖 شرح اللعبة</span><button class="dx" id="help-x" type="button" aria-label="إغلاق">✕</button></div>
-    <div class="rules" id="help-body"></div>
-    <p class="hnote">الوقت موقوف ما دامت هذه النافذة مفتوحة · Esc للإغلاق</p>
+    <div class="guide" id="help-body"></div>
+    <p class="hnote" id="help-note">الوقت موقوف ما دامت هذه النافذة مفتوحة · Esc للإغلاق</p>
   </div>
 </div>
 <div id="mp" role="dialog" aria-modal="true" aria-label="اللعب بالجوالات">
@@ -11316,7 +11332,7 @@ $$(".themebtn").forEach(b=>b.onclick=()=>{
   const can=!!(el.requestFullscreen||el.webkitRequestFullscreen);
   if(!can){b.hidden=true;return;}        // مثل آيفون: المتصفح لا يدعمها
   const on=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-  const sync=()=>{b.textContent=on()?"⛶ إنهاء الشاشة الكاملة":"⛶ شاشة كاملة";};
+  const sync=()=>{b.textContent=on()?"🗗":"⛶";b.title=b.ariaLabel=on()?"إنهاء الشاشة الكاملة":"شاشة كاملة";};
   b.onclick=()=>{S.tick();
     try{
       if(on()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
@@ -12512,10 +12528,62 @@ function openDev(){
 }
 /* شرح اللعبة أثناء الأسئلة: نسخة من القواعد في شاشة الاستعداد، ويتوقّف الوقت ما دامت مفتوحة */
 const helpOpen=()=>$("#help").classList.contains("on");
+/* شرح تفاعلي: صفحات قصيرة، في كلٍّ منها تجربة صغيرة يلمسها اللاعب */
+function buildGuide(host){
+  const PG=[
+   {i:"🎯",tab:"الأساس",h:"سباق إلى الهدف",pts:["كل سؤال = ١٠٠ نقطة","أول من يبلغ الهدف: تُكمَل الجولة ثم يفوز المتصدّر","تعادل؟ سؤال حسم"],
+    demo(d){let sc=0;const T=1000;d.innerHTML=`<div class="gd-bar"><i></i></div><div class="gd-out"></div><div class="gd-btns"><button class="gd-b" data-a="ok">✔ أجبنا صح +١٠٠</button><button class="gd-b" data-a="rs">↺ من جديد</button></div>`;
+      const bar=d.querySelector("i"),out=d.querySelector(".gd-out");
+      const draw=()=>{bar.style.width=Math.min(100,sc/T*100)+"%";out.textContent=sc>=T?"🏁 بلغنا الهدف — تُكمَل الجولة ثم يُعلَن الفائز":ar(sc)+" / "+ar(T);};
+      d.onclick=e=>{const a=e.target.dataset.a;if(a==="ok")sc+=100;if(a==="rs")sc=0;if(a)draw();};draw();}},
+   {i:"🧭",tab:"الدور",h:"كيف يسير الدور؟",pts:["الأسئلة تُقرأ على الفريق صاحب الدور"],
+    demo(d){const st=["١ اقرأ السؤال","٢ اعرض الإجابات ⏱️","٣ اختر الإجابة","٤ التالي ▶"];let k=0;
+      d.innerHTML=`<div class="gd-steps">${st.map(x=>`<span class="gd-step">${x}</span>`).join('<span>←</span>')}</div><button class="gd-b" type="button">الخطوة التالية</button>`;
+      const els=[...d.querySelectorAll(".gd-step")],draw=()=>els.forEach((e,i)=>e.classList.toggle("on",i===k));
+      d.querySelector("button").onclick=()=>{k=(k+1)%4;draw();};draw();}},
+   {i:"🆘",tab:"المساعدات",h:"مساعدات تُنقص النقاط",pts:["لكل فريق مساعدة من كل نوع","تتجدّد كل خمس جولات","المضاعِفات لا تجتمع: يُحتسب أعلاها"],
+    demo(d){const A=[["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
+      d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]} ${a[1]}</button>`).join("")}</div><div class="gd-out">اضغط على مساعدة</div>`;
+      d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][2];};}},
+   {i:"🕵️",tab:"السرقة",h:"اسرق سؤال غيرك",pts:["زرّ 🎯 عند اسم فريقك — قبل أن يجيب صاحب الدور","بعد السرقة: لا مساعدات"],
+    demo(d){d.innerHTML=`<div class="gd-btns"><button class="gd-b" data-k="1">✔ سرقنا وأصبنا</button><button class="gd-b" data-k="0">✘ سرقنا وأخطأنا</button></div><div class="gd-out">جرّب الحالتين</div>`;
+      d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelector(".gd-out").textContent=k==="1"?"لنا +٥٠ · وصاحب السؤال ٠":"علينا −٥٠ · ويعود السؤال لصاحبه بنقاطه كاملة";};}},
+   {i:"🔥",tab:"الكومبو",h:"إجابات متتالية = نقاط أكثر",pts:["من الثانية المتتالية ×١٫١ ثم يزيد ٠٫١ حتى ×١٫٥","انتهى وقتك؟ سؤالك التالي ×٠٫٩"],
+    demo(d){let n=0;d.innerHTML=`<div class="gd-out"></div><div class="gd-btns"><button class="gd-b" data-a="ok">✔ إجابة صحيحة</button><button class="gd-b" data-a="no">✘ خطأ</button><button class="gd-b" data-a="to">⏱️ انتهى الوقت</button></div>`;
+      const out=d.querySelector(".gd-out"),draw=(msg)=>{const m=n>=2?Math.min(1.5,1+.1*(n-1)):1;out.textContent=msg||(n?"🔥".repeat(Math.min(n,6))+" سؤالك القادم ×"+ar(m.toFixed(1).replace(".","٫")):"ابدأ بإجابة صحيحة");};
+      d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="ok"){n++;draw();}else if(a==="no"){n=0;draw("انقطعت السلسلة");}else{n=0;draw("سؤالك التالي ×٠٫٩");}};draw();}},
+   {i:"⚡",tab:"العزيمة",h:"فرصة للمتأخّر",pts:["من تأخّر ٣٠٠ نقطة فأكثر تدور له عجلة العزيمة قبل سؤاله","ثلاث مرّات فقط لكل فريق في المسابقة، وبشرط أن يستحقها"],
+    demo(d){d.innerHTML=`<div class="gd-out"></div><input class="gd-range" type="range" min="0" max="600" step="50" value="100" aria-label="كم تتأخّر عن المتصدّر"><div class="gd-dots"><span>⚡</span><span>⚡</span><span>⚡</span></div>`;
+      const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const v=+r.value;out.innerHTML="أنت متأخّر <b>"+ar(v)+"</b> نقطة<br>"+(v>=CATCH_GAP?"⚡ تدور لك العجلة!":"لا تستحقها بعد (تحتاج "+ar(CATCH_GAP)+")");};
+      r.oninput=draw;draw();}},
+   {i:"🎁",tab:"الجولات الخاصة",h:"جولة عادية أم خاصة؟",pts:["🚧 العقبة كل ٤ جولات: الصحيحة ٠ والخطأ عجلة عقوبة","🎁 المكافآت كل ١٠ جولات: عجلة لكل فريق"],
+    demo(d){d.innerHTML=`<div class="gd-out"></div><input class="gd-range" type="range" min="1" max="40" value="1" aria-label="رقم الجولة">`;
+      const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const n=+r.value,b=n%10===0,k=n%4===0;
+        out.innerHTML="الجولة <b>"+ar(n)+"</b><br>"+(b&&k?"🎁 مكافآت ثم 🚧 عقبة":b?"🎁 جولة المكافآت":k?"🚧 العقبة — لا مساعدات":"جولة عادية");};
+      r.oninput=draw;draw();}},
+   {i:"⌨️",tab:"المفاتيح",h:"اختصارات لوحة المفاتيح",pts:[],
+    demo(d){const K=[["١–٤","الإجابة"],["٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"],["مسافة","اعرض / التالي / متابعة"]];
+      d.innerHTML=`<div class="gd-keys">${K.map(k=>`<div class="gd-key"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>`;d.style.border="0";d.style.background="none";}},
+   {i:"📱",tab:"الجوالات",h:"العبوا بجوالاتكم",pts:["١ امسحوا الباركود (في شاشة السباق)","٢ اختاروا فريقكم أو اسمكم","٣ في دوركم: السؤال والمساعدات على جوالكم","🎯 في دور غيركم: السرقة · ورهان الختام سرّيّ"],demo:null}
+  ];
+  let cur=0;
+  host.innerHTML=`<div class="gd-tabs"></div><div class="gd-card"></div><div class="gd-nav"><button type="button" class="gd-b" data-n="-1">▶ السابق</button><button type="button" class="gd-b" data-n="1">التالي ◀</button></div>`;
+  const tabs=host.querySelector(".gd-tabs"),card=host.querySelector(".gd-card");
+  tabs.innerHTML=PG.map((p,i)=>`<button type="button" class="gd-tab" data-i="${i}">${p.i} ${p.tab}</button>`).join("");
+  const draw=()=>{const p=PG[cur];
+    tabs.querySelectorAll(".gd-tab").forEach((b,i)=>b.classList.toggle("on",i===cur));
+    card.innerHTML=`<div class="gd-big">${p.i}</div><div class="gd-h">${p.h}</div>`+(p.pts.length?`<ul class="gd-pts">${p.pts.map(x=>`<li>${x}</li>`).join("")}</ul>`:"")+(p.demo?`<div class="gd-demo"></div>`:"");
+    if(p.demo)p.demo(card.querySelector(".gd-demo"));};
+  tabs.onclick=e=>{const b=e.target.closest(".gd-tab");if(!b)return;cur=+b.dataset.i;S.tick();draw();};
+  host.querySelector(".gd-nav").onclick=e=>{const n=e.target.dataset.n;if(n==null)return;cur=(cur+ +n+PG.length)%PG.length;S.tick();draw();};
+  draw();
+}
+$("#btn-guide").onclick=openHelp;
 function openHelp(){
   if(helpOpen())return;
   G.helpWas=pauseTimer();S.tick();
-  $("#help-body").innerHTML=$("#rules-main").innerHTML;
+  buildGuide($("#help-body"));
+  $("#help-note").style.display=G.running?"":"none";
   $("#help").classList.add("on");
 }
 function closeHelp(){
