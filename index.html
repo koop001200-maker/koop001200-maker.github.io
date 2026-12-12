@@ -423,7 +423,8 @@ html.paused-bg #bg::before{animation-play-state:paused}
 
 /* ---------- شاشة الاستعداد: القواعد ---------- */
 #s-lobby{gap:1rem}
-#s-lobby,#s-names{justify-content:safe center;overflow-y:auto}
+#s-lobby,#s-names,#s-count{justify-content:safe center;overflow-y:auto}
+#s-count>*,#s-lobby>*,#s-names>*{flex-shrink:0}
 .lobbybtns{display:flex;gap:.8rem;margin-top:.2rem}
 .rules{width:min(92vw,70rem);display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.8rem;
   padding:1.1rem 1.7rem;border:.14rem solid var(--gold-dim);border-radius:1rem;
