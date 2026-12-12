@@ -722,14 +722,21 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
 .pl .nm.pn{flex:none;width:100%;text-align:center;font-size:1.1rem;line-height:1.25;white-space:normal;overflow:hidden;text-overflow:clip;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 @media (max-aspect-ratio:1/1){
-  .qtop{flex-wrap:wrap;row-gap:.2rem}
-  #s-q{justify-content:safe center;overflow-y:auto;padding-top:12.5rem;padding-bottom:6.2rem}
-  .stealbtn{padding:.3rem .8rem}
-  .stealbtn b{font-size:1.1rem}
-  .stealbtn small{display:none}
-  #s-q.hasSteal{padding-bottom:calc(var(--sh,7rem) + 3.2rem)}
+  .qtop{flex-wrap:wrap;row-gap:.2rem;top:.9rem;right:.8rem;left:3.2rem;gap:.5rem}
+  .qtop .pills{flex:1 1 0;min-width:0;gap:.3rem}
+  .qtop .pill{font-size:.78rem;padding:.2rem .55rem}
+  .qtop .timer{width:3.9rem;height:3.9rem}
+  #s-q{justify-content:safe center;overflow-y:auto;padding:7rem 1rem 9.2rem}
+  #s-q .arch{padding:1.4rem 1rem 1.1rem;min-height:7rem;margin:.4rem auto .6rem}
+  #s-q #qtext{font-size:clamp(1.3rem,5.2vw,1.9rem)}
+  #s-q .opts{gap:.5rem}
+  #s-q .opt{min-height:3.3rem;padding:.5rem .9rem;font-size:clamp(1.1rem,4.6vw,1.6rem)}
+  #s-q .aids{margin-top:.5rem;gap:.4rem}
   #turnbar{order:3;flex:1 1 100%;font-size:1.05rem}
   .pl .pf{display:none}
+  .pl .pno{display:none}
+  .snx:not(:disabled){padding:0 .45rem}
+  .snx .sl{font-size:.75rem}
   .pl .nm.pn{font-size:.82rem;min-height:3.75em;-webkit-line-clamp:3;overflow-wrap:break-word}
   .pl{padding:.35rem .4rem .4rem}
 }
@@ -758,22 +765,17 @@ html[data-theme="light"] .fold{background:rgba(255,255,255,.6)}
 /* أرقام المفاتيح مخفية */
 body.nokeys .kh,body.nokeys .aid .ak{display:none}
 /* زرّ 🎯 عند اسم الفريق */
-.snx{flex:0 0 auto;margin-inline-start:auto;font-size:1rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;padding:0;
+.snx{flex:0 0 auto;margin-inline-start:auto;font-size:1rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;font-family:inherit;color:#fff;font-weight:900;
   border:.12rem dashed var(--pc);background:rgba(255,255,255,.05);transition:.15s}
-.snx:not(:disabled):hover{background:color-mix(in srgb,var(--pc) 30%,transparent);transform:scale(1.12)}
-.snx:not(:disabled){animation:snpulse 1.6s ease-in-out infinite}
+.snx .sl{display:none;font-size:.8rem}
+.snx:not(:disabled){animation:snpulse 1.6s ease-in-out infinite;width:auto;height:1.9rem;padding:0 .6rem;border-radius:1rem;border:.12rem solid #FFB3A8;
+  background:linear-gradient(180deg,#E0503F,#B3281A);box-shadow:0 .15rem 0 #6E160D}
+.snx:not(:disabled) .sl{display:inline}
+.snx:not(:disabled):hover{background:linear-gradient(180deg,#EC6454,#C23325)}
 .snx:disabled{opacity:.22;cursor:default;animation:none}
 .snx.me{visibility:hidden}
 .snx.used{opacity:.12}
-.stealbtn{position:fixed;left:50%;bottom:calc(var(--sh,7rem) + .6rem);transform:translateX(-50%);z-index:21;margin:0;width:min(92vw,26rem);display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.7rem 1rem;border-radius:1rem;border:.15rem solid #FFB3A8;cursor:pointer;font-family:inherit;color:#fff;
   background:linear-gradient(180deg,#E0574A,#A8291C);box-shadow:0 .25rem 0 #6E160D,0 0 1.2rem rgba(224,87,74,.55);animation:stealpulse 1.3s ease-in-out infinite}
-.stealbtn b{font-size:1.35rem;font-weight:900}
-.stealbtn small{font-size:.95rem;font-weight:700;opacity:.95}
-.stealbtn[hidden]{display:none}
-.stealbtn:active{box-shadow:0 .1rem 0 #6E160D}
-html.lite .stealbtn{animation:none}
-@keyframes stealpulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
-#s-q.hasSteal{padding-bottom:calc(var(--sh,7rem) + 4.6rem)}
 @keyframes snpulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 .7rem .1rem color-mix(in srgb,var(--pc) 55%,transparent)}}
 /* رقم الفريق */
 .pcard{border-color:color-mix(in srgb,var(--pc) 45%,transparent)}
@@ -1268,7 +1270,6 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <button class="btn" id="btn-show" style="margin:1.4rem auto .3rem">اعرض الإجابات</button>
   <div class="opts" id="opts"></div>
   <div class="aids" id="aids"></div>
-  <button type="button" class="stealbtn" id="btn-steal" hidden><b>🎯 اسرقوا السؤال!</b><small id="steal-sub"></small></button>
 </section>
 
 <!-- ===== 6. الكشف ===== -->
@@ -11516,7 +11517,7 @@ function drawStrip(){
     if(p.shortN>0)b.push('<span class="bdg slow" title="وقت أقصر">⏳−٥</span>');
     if(p.slow)b.push('<span class="bdg slow" title="انتهى وقته في السؤال السابق">⏱×٠٫٩</span>');
     if(p.half)b.push('<span class="bdg half" title="سؤاله التالي بالنصف">½</span>');
-    d.innerHTML=`<div class="pltop"><span class="ava">${p.icon}</span><span class="pno">${ar(p.i+1)}</span><span class="psp"></span>${mpBadge(p.i)}${F("aids")&&F("snatch")&&G.players.length>1?`<button type="button" class="snx" data-i="${p.i}" title="سرقة السؤال: صح +${ar(SN_GAIN)} · خطأ −${ar(SN_LOSS)}" aria-label="سرقة ${esc(p.name)}">🎯</button>`:""}</div>`
+    d.innerHTML=`<div class="pltop"><span class="ava">${p.icon}</span><span class="pno">${ar(p.i+1)}</span><span class="psp"></span>${mpBadge(p.i)}${F("aids")&&F("snatch")&&G.players.length>1?`<button type="button" class="snx" data-i="${p.i}" title="سرقة السؤال: صح +${ar(SN_GAIN)} · خطأ −${ar(SN_LOSS)}" aria-label="سرقة ${esc(p.name)}">🎯<span class="sl">اسرق</span></button>`:""}</div>`
       +`<div class="nm pn" title="${esc(p.name)}">${stripName(p.name)}</div>`
       +`<div class="plbot">${b.join("")}${F("aids")?`<span class="aidsmini">${AIDS.map(a=>`<i class="${p.aids[a.id]?"off":""}" title="${a.name}">${a.icon}</i>`).join("")}${F("snatch")&&G.players.length>1?`<i class="${p.aids.snatch?"off":""}" title="السرقة">🎯</i>`:""}</span>`:""}</div>`;
     st.appendChild(d);
@@ -11695,15 +11696,7 @@ function syncSnBtns(){
     b.classList.toggle("used",!!(p&&p.aids.snatch));
     b.disabled=!riv.includes(p);
   });
-  const sb=$("#btn-steal");
-  if(sb){
-    const on=ss.show&&ss.on&&G.phase==="answer"&&!G.sn;
-    sb.hidden=!on;$("#s-q").classList.toggle("hasSteal",on);
-    document.documentElement.style.setProperty("--sh",($("#strip").offsetHeight||112)/parseFloat(getComputedStyle(document.documentElement).fontSize)+"rem");
-    if(on)$("#steal-sub").textContent="لمن ليس دوره · صح +"+ar(SN_GAIN)+" · خطأ −"+ar(SN_LOSS)+(SET.keys?" · مفتاح ٠":"");
-  }
 }
-$("#btn-steal").onclick=()=>{S.tick();openSnatch();};
 function snatchBy(t){
   const ss=snatchState();if(!ss.show||!ss.on||!snRivals().includes(t)){S.nope();return;}
   G.snWas=pauseTimer();G.snLeft=G.noTimer?null:(tPaused?tLeft:null);
