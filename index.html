@@ -472,6 +472,16 @@ html[data-theme="light"] .rules{background:rgba(255,255,255,.6)}
 .nb{font-family:inherit;font-size:1.05rem;font-weight:800;padding:.5rem .9rem;border-radius:.6rem;border:.1rem solid var(--gold-dim);background:rgba(201,162,39,.08);color:var(--bone,#eee);cursor:pointer}
 .nb:hover,.nb.on{background:rgba(201,162,39,.28);color:var(--gold-lit)}
 .npk[hidden]{display:none}
+.npp.wide{width:min(46rem,100%)}
+html[data-theme="light"] .npp{background:#FBF7EA;color:#14231D;border-color:rgba(154,119,20,.5)}
+html[data-theme="light"] .mgr input,html[data-theme="light"] .mgadd input{background:#fff;color:#14231D}
+html[data-theme="light"] .nb{background:rgba(154,119,20,.12);color:#14231D}
+html[data-theme="light"] .nph{color:#7A5C0C}
+.npp.wide .settings{overflow:auto;padding:0 .2rem .4rem}
+.bankbox{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.5rem .2rem;border-bottom:.1rem solid var(--gold-dim)}
+.setbtn{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:min(92vw,70rem);padding:.7rem 1.2rem}
+.setbtn .fh{font-size:1.25rem;color:var(--gold-lit)}
+.setbtn .fsum{font-size:1rem;color:var(--bone-dim);font-weight:700}
 .mgl{display:flex;flex-direction:column;gap:.5rem;overflow:auto}
 .mgr{display:flex;gap:.4rem;align-items:center}
 .mgr input,.mgadd input{flex:1;min-width:0;font-family:inherit;font-size:1.05rem;font-weight:800;padding:.45rem .6rem;border-radius:.6rem;border:.1rem solid var(--gold-dim);background:rgba(255,255,255,.06);color:inherit}
@@ -1039,7 +1049,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
     <circle cx="210" cy="12" r="4" fill="#F2D57E"/>
   </svg>
   <h1 class="title">ميدان الحديث</h1>
-  <p class="subtitle">من صحيح البخاري — مسابقة من ٢ إلى ٦ فرق، أو تحدٍّ فردي</p>
+  <p class="subtitle">من صحيح البخاري</p>
   <div class="lvlrow" id="lvl-row">
     <span class="lvlh">مستوى الأسئلة</span>
     <div class="seg big" id="set-lvl">
@@ -1051,8 +1061,6 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <button class="btn" id="btn-start">ابدأ اللعب</button>
   <button class="btn ghost joinbar" id="btn-join" type="button">📱 عندك رمز؟ انضمّ بجوالك</button>
   <div class="bankline">
-    <span id="bank-left">—</span>
-    <button class="btn ghost small" id="btn-bankreset" type="button">إعادة ضبط الأسئلة</button>
     <button class="btn ghost small themebtn" type="button">فاتح</button>
     <button class="btn ghost small mpbtn" type="button">📱 الجوالات<span class="mpc"></span></button>
   </div>
@@ -1107,8 +1115,9 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
     <button class="btn ghost mpbtn" type="button">📱 الجوالات<span class="mpc"></span></button>
     <button class="btn" id="btn-go">ابدأ المسابقة</button>
   </div>
-  <details class="fold" id="fold-set">
-  <summary><span class="fh">⚙️ الإعدادات</span><span class="fsum" id="set-sum"></span></summary>
+  <button type="button" class="btn ghost setbtn" id="btn-set"><span class="fh">⚙️ الإعدادات</span><span class="fsum" id="set-sum"></span></button>
+  <div class="npk" id="setmodal" hidden><div class="npp wide"><div class="nph"><b>⚙️ الإعدادات</b><button type="button" class="npx" id="set-x" aria-label="إغلاق">✕</button></div>
+  <div class="bankbox"><span id="bank-left">—</span><button class="btn ghost small" id="btn-bankreset" type="button">إعادة ضبط الأسئلة</button></div>
   <div class="settings">
     <div class="setrow"><span class="setl">عدد الخيارات</span>
       <div class="seg" id="set-nopt">
@@ -1148,7 +1157,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
       <span class="setn" id="start-of"></span>
       <span class="setn dim">يُحفظ تلقائياً مكانك للعبة القادمة</span></div>
   </div>
-  </details>
+  </div></div>
   <details class="fold" id="fold-rules">
   <summary><span class="fh">📖 شرح اللعبة</span><span class="fsum">اضغط للعرض · ويُفتح أثناء الأسئلة من زرّ 📖</span></summary>
   <div class="rules" id="rules-main">
@@ -11019,7 +11028,7 @@ const BANK_H=[
 /* ==================== إعدادات الكتاب (غيّرها عند نقل اللعبة إلى كتاب آخر) ==================== */
 const CONFIG={
   name:"ميدان الحديث",                                    // اسم اللعبة (العنوان وشاشة البداية) — غيّره كما تشاء
-  subtitle:"من شرح صحيح البخاري لابن عثيمين — مسابقة من ٢ إلى ٦ فرق، أو تحدٍّ فردي",
+  subtitle:"من شرح صحيح البخاري لابن عثيمين",
   orderLabel:"بترتيب الكتاب",                              // اسم ترتيب البنك الأصلي (بترتيب الأحاديث)
   storeKey:"meedan-uthaymeen",
   siteUrl:"https://koop001200-maker.github.io/",             // موقع اللعبة: رابط الانضمام بالجوالات حين تُفتح من ملف أو من Claude                               // بادئة الحفظ في المتصفّح (اجعلها مختلفة لكل لعبة)
@@ -11292,7 +11301,7 @@ function setTheme(t){
   document.documentElement.dataset.theme=t;
   $$(".themebtn").forEach(b=>b.textContent=t==="light"?"داكن":"فاتح");
 }
-setTheme("dark");
+setTheme("light");
 $$(".themebtn").forEach(b=>b.onclick=()=>{
   S.tick();setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");});
 
@@ -12867,6 +12876,9 @@ $("#mgr-pk").onclick=()=>pickName("",n=>{$("#mgr-in").value=n;});
 /* ==================== الأزرار ==================== */
 function startFlow(){audio();S.buzz();G.solo=false;show("s-count");}
 $("#btn-start").onclick=startFlow;
+$("#btn-set").onclick=()=>{S.tick();updateHome();$("#setmodal").hidden=false;};
+$("#set-x").onclick=()=>{$("#setmodal").hidden=true;};
+$("#setmodal").onclick=e=>{if(e.target.id==="setmodal")$("#setmodal").hidden=true;};
 $("#btn-len").onclick=()=>{S.tick();buildLens();syncSetSum();show("s-lobby");};
 $$("[data-back]").forEach(b=>b.onclick=()=>{S.tick();show(b.dataset.back);});
 $("#btn-go").onclick=()=>{
