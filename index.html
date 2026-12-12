@@ -721,6 +721,11 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 @media (max-aspect-ratio:1/1){
   .qtop{flex-wrap:wrap;row-gap:.2rem}
+  #s-q{justify-content:safe center;overflow-y:auto;padding-top:12.5rem;padding-bottom:6.2rem}
+  .stealbtn{padding:.3rem .8rem}
+  .stealbtn b{font-size:1.1rem}
+  .stealbtn small{display:none}
+  #s-q.hasSteal{padding-bottom:calc(var(--sh,7rem) + 3.2rem)}
   #turnbar{order:3;flex:1 1 100%;font-size:1.05rem}
   .pl .pf{display:none}
   .pl .nm.pn{font-size:.82rem;min-height:3.75em;-webkit-line-clamp:3;overflow-wrap:break-word}
@@ -758,6 +763,15 @@ body.nokeys .kh,body.nokeys .aid .ak{display:none}
 .snx:disabled{opacity:.22;cursor:default;animation:none}
 .snx.me{visibility:hidden}
 .snx.used{opacity:.12}
+.stealbtn{position:fixed;left:50%;bottom:calc(var(--sh,7rem) + .6rem);transform:translateX(-50%);z-index:21;margin:0;width:min(92vw,26rem);display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.7rem 1rem;border-radius:1rem;border:.15rem solid #FFB3A8;cursor:pointer;font-family:inherit;color:#fff;
+  background:linear-gradient(180deg,#E0574A,#A8291C);box-shadow:0 .25rem 0 #6E160D,0 0 1.2rem rgba(224,87,74,.55);animation:stealpulse 1.3s ease-in-out infinite}
+.stealbtn b{font-size:1.35rem;font-weight:900}
+.stealbtn small{font-size:.95rem;font-weight:700;opacity:.95}
+.stealbtn[hidden]{display:none}
+.stealbtn:active{box-shadow:0 .1rem 0 #6E160D}
+html.lite .stealbtn{animation:none}
+@keyframes stealpulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
+#s-q.hasSteal{padding-bottom:calc(var(--sh,7rem) + 4.6rem)}
 @keyframes snpulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 .7rem .1rem color-mix(in srgb,var(--pc) 55%,transparent)}}
 /* رقم الفريق */
 .pcard{border-color:color-mix(in srgb,var(--pc) 45%,transparent)}
@@ -1247,6 +1261,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <button class="btn" id="btn-show" style="margin:1.4rem auto .3rem">اعرض الإجابات</button>
   <div class="opts" id="opts"></div>
   <div class="aids" id="aids"></div>
+  <button type="button" class="stealbtn" id="btn-steal" hidden><b>🎯 اسرقوا السؤال!</b><small id="steal-sub"></small></button>
 </section>
 
 <!-- ===== 6. الكشف ===== -->
@@ -11673,7 +11688,15 @@ function syncSnBtns(){
     b.classList.toggle("used",!!(p&&p.aids.snatch));
     b.disabled=!riv.includes(p);
   });
+  const sb=$("#btn-steal");
+  if(sb){
+    const on=ss.show&&ss.on&&G.phase==="answer"&&!G.sn;
+    sb.hidden=!on;$("#s-q").classList.toggle("hasSteal",on);
+    document.documentElement.style.setProperty("--sh",($("#strip").offsetHeight||112)/parseFloat(getComputedStyle(document.documentElement).fontSize)+"rem");
+    if(on)$("#steal-sub").textContent="لمن ليس دوره · صح +"+ar(SN_GAIN)+" · خطأ −"+ar(SN_LOSS)+(SET.keys?" · مفتاح ٠":"");
+  }
 }
+$("#btn-steal").onclick=()=>{S.tick();openSnatch();};
 function snatchBy(t){
   const ss=snatchState();if(!ss.show||!ss.on||!snRivals().includes(t)){S.nope();return;}
   G.snWas=pauseTimer();G.snLeft=G.noTimer?null:(tPaused?tLeft:null);
