@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ميدان الحديث</title>
+<meta name="claude:search" content="مسابقة عائلية بالأسئلة من شرح صحيح البخاري لابن عثيمين، للفرق أو الأفراد أو لاعب واحد. جولات ونقاط ومساعدات وسرقة أسئلة وعجلات حظ ورهان ختامي، بخلفية إسلامية فاتحة أو داكنة. Arabic family trivia quiz game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -122,7 +123,7 @@ body{
 /* ---------- شاشة السؤال ---------- */
 #s-q{justify-content:center;padding:6.6rem 2.2rem 8.6rem;gap:0}
 #s-rev,#s-board{padding-bottom:7.6rem}
-.qtop{position:absolute;top:1.3rem;right:2.4rem;left:3.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.qtop{position:absolute;top:1.3rem;right:2.4rem;left:10rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .pill{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem;border-radius:2rem;
   border:.1rem solid var(--gold-dim);background:rgba(201,162,39,.1);color:var(--gold-lit);
   font-weight:800;font-size:1.05rem}
@@ -727,7 +728,7 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
   .qtop .pills{flex:1 1 0;min-width:0;gap:.3rem}
   .qtop .pill{font-size:.78rem;padding:.2rem .55rem}
   .qtop .timer{width:3.9rem;height:3.9rem}
-  #s-q{justify-content:safe center;overflow-y:auto;padding:9.2rem 1rem 9.2rem}
+  #s-q{justify-content:safe center;overflow-y:auto;padding:calc(var(--qh,6rem) + 3.4rem) 1rem calc(var(--sh,8rem) + .6rem)}
   #s-q .arch{padding:1.4rem 1rem 1.1rem;min-height:7rem;margin:.4rem auto .6rem}
   #s-q #qtext{font-size:clamp(1.3rem,5.2vw,1.9rem)}
   #s-q .opts{gap:.5rem}
@@ -738,7 +739,7 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
   .pl .pno{display:none}
   .snx:not(:disabled){padding:0 .45rem}
   .snx .sl{font-size:.75rem}
-  .pl .nm.pn{font-size:.82rem;min-height:3.75em;-webkit-line-clamp:3;overflow-wrap:break-word}
+  .pl .nm.pn{font-size:.82rem;-webkit-line-clamp:3;overflow-wrap:break-word}
   .pl{padding:.35rem .4rem .4rem}
 }
 
@@ -1090,6 +1091,55 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 .cbn.on{display:block}
 .cbn b{display:block;font-size:1.45rem;font-weight:900;color:var(--gold-lit)}
 .cbn span{font-size:.95rem;color:var(--bone-dim)}
+/* ================= إصلاحات التجربة الحية الكاملة ================= */
+@media (hover:none) and (pointer:coarse){.spk,.betb .fk{display:none}}
+html[data-theme="light"] .hint{color:var(--bone-dim)}      /* لا لوحة مفاتيح في الجوال */
+.screen .h2{text-align:center}
+.pl .plbot{margin-top:auto}
+.betb{padding-inline:1.7rem}.betb b{white-space:nowrap}
+.ctop .chg{padding:.25rem .5rem}
+.csn{color:#fff;border:.16rem solid #FFB3A8;background:linear-gradient(180deg,#E0503F,#B3281A)}
+.csn small{color:rgba(255,255,255,.88)}
+html[data-theme="light"] .copt,html[data-theme="light"] .cqt{background:rgba(255,255,255,.72);border-color:rgba(122,93,12,.28)}
+html[data-theme="light"] .ctop .chg{border-color:rgba(122,93,12,.35);background:rgba(255,255,255,.5)}
+html[data-theme="light"] .copt.fp{border-color:var(--gold);background:rgba(201,162,39,.25)}
+html[data-theme="light"] .copt.fr{border-color:var(--emerald-lit);background:rgba(31,161,115,.28)}
+html[data-theme="light"] .copt.fw{border-color:var(--red);background:rgba(192,57,43,.2)}
+html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
+#s-names,#s-lobby,#s-count,#s-final,#s-bet,#s-betrev{overflow-x:hidden}
+#s-rev,#s-board,#s-win{justify-content:safe center;overflow:hidden auto}
+#s-rev>*,#s-board>*{flex-shrink:0}
+@media (max-aspect-ratio:1/1){
+  #s-names,#s-lobby,#s-count,#s-final,#s-bet,#s-betrev{padding:3.8rem 1.2rem 1.6rem}
+  #lengrid{display:flex;flex-wrap:nowrap;gap:.6rem;width:100%;justify-content:center}
+  #lengrid .chip{width:auto;flex:1 1 0;max-width:10rem}
+  .lobbybtns{width:100%;gap:.5rem}
+  .lobbybtns .btn{flex:1 1 auto;min-width:0;font-size:1.15rem;padding:.9rem .6rem;white-space:nowrap}
+  #s-q{overflow-x:hidden}
+  #s-q .arch,#s-q .opts,#s-q .aids{width:100%}
+  #s-rev,#s-board{padding:3.8rem 1.2rem calc(var(--sh,8rem) + 1rem)}
+  #s-rev{gap:.7rem}
+  #s-rev .expl{line-height:1.65}
+  #s-win{padding:3.8rem 1.2rem 1.6rem;overflow-x:hidden}
+  #wheel{align-items:flex-start;overflow:hidden auto}
+  #wheel .wbox{margin:auto;padding:3.4rem .6rem 1rem;width:100%}
+  #wheel .wwrap{width:min(78vw,42vh);height:min(78vw,42vh)}
+  #wheel #wcv{width:100%;height:100%}
+  #wheel .wside{gap:.5rem}
+  #wheel .wres{min-height:3.6rem}
+  #s-win>*{max-width:100%}
+  .row .n{font-size:1.35rem;line-height:1.35}
+  .brow{flex-wrap:wrap}.brow .n{flex:1 1 100%}
+  #s-win .btn{font-size:1.15rem;padding:.8rem 1rem}
+  #s-win div:has(>#btn-again){flex-wrap:wrap;justify-content:center;gap:.6rem!important}
+}
+.podium *{text-align:center}
+@media (max-aspect-ratio:1/1) and (max-height:620px){
+  #s-q #qtext{font-size:1.35rem;line-height:1.35}
+  #s-q .arch{padding:1rem .8rem .8rem;min-height:5rem;margin:.2rem auto .4rem}
+  #s-q .opt{min-height:2.9rem;padding:.3rem .8rem;font-size:1.15rem}
+  #s-q .aid{padding-block:.3rem}
+}
 </style>
 </head>
 <body>
@@ -1123,7 +1173,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <div class="bankline">
     <button class="btn ghost small themebtn" type="button">داكن</button>
   </div>
-  <p class="hint">اضغط <b>مسافة</b> للبدء · شغّل الصوت لتجربة كاملة</p>
+  <p class="hint"><span class="spk">اضغط <b>مسافة</b> للبدء · </span>شغّل الصوت لتجربة كاملة</p>
 </section>
 
 <!-- ===== 2. عدد الفرق ===== -->
@@ -1281,7 +1331,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <p class="expl" id="expl"></p>
   <p class="src" id="src"></p>
   <button class="bkbtn" id="btn-book" type="button">📖 عرض من الكتاب</button>
-  <button class="btn ghost" id="btn-next">التالي ⟵ مسافة</button>
+  <button class="btn ghost" id="btn-next">التالي <span class="spk">⟵ مسافة</span></button>
 </section>
 
 <!-- ===== 7. لوحة النتائج ===== -->
@@ -1314,7 +1364,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <h2 class="h2" id="bet-who"></h2>
   <div id="bet-gate" class="betbox">
     <p class="h3">ليبتعد باقي الفرق عن الشاشة، ويقترب هذا الفريق وحده</p>
-    <button class="btn" id="btn-bet-show" type="button">نحن وحدنا — اعرض الرهان ⟵ مسافة</button>
+    <button class="btn" id="btn-bet-show" type="button">نحن وحدنا — اعرض الرهان <span class="spk">⟵ مسافة</span></button>
     <p class="hint" id="bet-mp"></p>
   </div>
   <div id="bet-pick" class="betbox">
@@ -1330,7 +1380,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   <p class="kicker">🎲 رهان الختام</p>
   <h2 class="h2">كشف الرهانات</h2>
   <div class="board" id="betrev"></div>
-  <button class="btn" id="btn-betwin" type="button" style="visibility:hidden">أعلنوا الفائز ⟵ مسافة</button>
+  <button class="btn" id="btn-betwin" type="button" style="visibility:hidden">أعلنوا الفائز <span class="spk">⟵ مسافة</span></button>
 </section>
 
 <!-- ===== 8. الفائز ===== -->
@@ -1386,7 +1436,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
       <div class="wside">
         <div class="wres" id="wres"></div>
         <div class="wpick" id="wpick"></div>
-        <button class="btn" id="wgo" type="button">متابعة ⟵ مسافة</button>
+        <button class="btn" id="wgo" type="button">متابعة <span class="spk">⟵ مسافة</span></button>
         <div class="wleg" id="wleg"></div>
       </div>
     </div>
@@ -11351,6 +11401,13 @@ setTheme("light");
 $$(".themebtn").forEach(b=>b.onclick=()=>{
   S.tick();setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");});
 
+/* ارتفاع الشريطين الفعلي: تُحجز مساحتهما فلا يغطّيان السؤال والأزرار في الجوال */
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(()=>{const r=document.documentElement.style;
+    const q=$("#s-q .qtop").offsetHeight,h=$("#strip").offsetHeight;
+    if(q)r.setProperty("--qh",q+"px");if(h)r.setProperty("--sh",h+"px");});
+  ro.observe($("#s-q .qtop"));ro.observe($("#strip"));
+}
 /* ==================== شاشة كاملة ==================== */
 (function(){
   const el=document.documentElement,b=$("#btn-fs");
@@ -12147,7 +12204,7 @@ function spinWheel(kind,p){
       const glow=()=>{const k=(performance.now()-t1)/1000;drawWheel(W,G.wAng,idx,.22+.06*Math.sin(k*3));
         if(k<60&&!done)wFlash=requestAnimationFrame(glow);};glow();
       const allowGo=()=>{
-        setTimeout(()=>{if(done)return;$("#wgo").textContent="متابعة ⟵ مسافة";$("#wgo").style.visibility="visible";G.wheelContinue=finish;},G.fastWheel?50:1300);
+        setTimeout(()=>{if(done)return;$("#wgo").innerHTML='متابعة <span class="spk">⟵ مسافة</span>';$("#wgo").style.visibility="visible";G.wheelContinue=finish;},G.fastWheel?50:1300);
         idle=setTimeout(finish,G.fastWheel?200:12000);           // متابعة تلقائية إن لم يضغط أحد
       };
       if(!r.pick)return allowGo();
@@ -12174,7 +12231,7 @@ function spinWheel(kind,p){
     let introT=null;
     if(G.fastWheel)go();
     else{wr.innerHTML=`<span style="font-size:.72em">${esc(WHEEL_INTRO[kind])}</span>`+"<small>اقرأوا الاحتمالات ثم دوّروا</small>";wr.className="wres pop";
-      $("#wgo").textContent="دوّر العجلة ⟵ مسافة";$("#wgo").style.visibility="visible";G.wheelContinue=go;
+      $("#wgo").innerHTML='دوّر العجلة <span class="spk">⟵ مسافة</span>';$("#wgo").style.visibility="visible";G.wheelContinue=go;
       introT=setTimeout(go,6000);}
   });
 }
@@ -12225,7 +12282,7 @@ function reveal(pi,ok,chosen,info){
     $("#expl").textContent=q.e;
     $("#src").textContent="المصدر: "+q.s;
     G.bkQ=q;$("#btn-book").hidden=!hasBook(q);
-    $("#btn-next").textContent=(G.solo&&!ok)?"النتيجة ⟵ مسافة":"التالي ⟵ مسافة";
+    $("#btn-next").innerHTML=((G.solo&&!ok)?"النتيجة":"التالي")+' <span class="spk">⟵ مسافة</span>';
     G.phase="rev";G.busy=false;
   },900);
 }
@@ -13372,12 +13429,12 @@ document.addEventListener("webkitfullscreenchange",()=>{if(document.body.classLi
 function ctlRender(){
   const s=MPC.s,P=s?s.teams:[],t=MPC.team!=null?P[MPC.team]:null;
   $("#ctl-top").innerHTML=`<span class="dot${MPC.ok?" on":""}"></span>`
-    +(t?`<span class="tm" style="--pc:${t[1]}">${t[2]} ${esc(t[0])}</span>`:"")
+    +(t?`<span class="tm" style="--pc:${t[1]}">${t[2]} ${esc(t[0].replace(/^فريق\s+/,""))}</span>`:"")
     +(MPC.pres?`<span class="tm">🎙️ المقدّم</span>`:"")
     +(!t&&!MPC.pres?`<span class="tm">${esc(CONFIG.name)}</span>`:"")
     +(t&&MPC.ok&&!MPC.edit?`<button type="button" class="chg" data-a="_ren" title="غيّر اسم الفريق" aria-label="غيّر اسم الفريق">✏️</button>`:"")
     +(MPC.ok&&!MPC.edit&&(t||MPC.pres)?`<button type="button" class="chg" data-a="_edit">تغيير</button>`:"")
-    +(FS_OK?`<button type="button" class="chg fsb" data-a="_fs" title="شاشة كاملة" aria-label="شاشة كاملة">${fsOn()?"🗗 خروج":"⛶ شاشة كاملة"}</button>`:"");
+    +(FS_OK?`<button type="button" class="chg fsb" data-a="_fs" title="شاشة كاملة" aria-label="شاشة كاملة">${fsOn()?"🗗 خروج":"⛶ كاملة"}</button>`:"");
   const h=ctlView(),main=$("#ctl-main");
   if(h!==MPC.lastH){
     const keep=$$("#ctl-main input").map(i=>[i.id,i.type==="checkbox"?i.checked:i.value,document.activeElement===i]);
