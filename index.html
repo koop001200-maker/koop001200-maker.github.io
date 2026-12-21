@@ -1095,6 +1095,14 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 @media (hover:none) and (pointer:coarse){.spk,.betb .fk{display:none}}
 html[data-theme="light"] .hint{color:var(--bone-dim)}      /* لا لوحة مفاتيح في الجوال */
 .screen .h2{text-align:center}
+@media (min-aspect-ratio:1/1){
+  #s-q{justify-content:safe center;overflow:hidden auto;padding-top:calc(var(--qh,4.4rem) + 1.4rem);padding-bottom:calc(var(--sh,6rem) + .5rem)}
+  #s-q.tight .arch{padding:1.3rem 2.4rem 1rem;min-height:0;margin:.3rem auto .5rem}
+  #s-q.tight #qtext{font-size:clamp(1.4rem,2.5vw,2.5rem)}
+  #s-q.tight .opt{padding-block:.45rem;min-height:3.6rem}
+  #s-q.tight .aids{margin-top:.5rem}
+}
+#s-q>*{flex-shrink:0}
 .pl .plbot{margin-top:auto}
 .betb{padding-inline:1.7rem}.betb b{white-space:nowrap}
 .ctop .chg{padding:.25rem .5rem}
@@ -11407,6 +11415,11 @@ if(window.ResizeObserver){
     const q=$("#s-q .qtop").offsetHeight,h=$("#strip").offsetHeight;
     if(q)r.setProperty("--qh",q+"px");if(h)r.setProperty("--sh",h+"px");});
   ro.observe($("#s-q .qtop"));ro.observe($("#strip"));
+  /* سؤال طويل: يُصغَّر التنسيق قليلاً ليبقى كل شيء ظاهراً بلا تمرير */
+  const sq=$("#s-q"),fit=()=>{sq.classList.remove("tight");if(sq.scrollHeight>sq.clientHeight+2)sq.classList.add("tight");};
+  const mo=new MutationObserver(()=>requestAnimationFrame(fit));
+  ["#qtext","#opts","#aids","#clue"].forEach(k=>mo.observe($(k),{childList:true,subtree:true,characterData:true}));
+  addEventListener("resize",fit);
 }
 /* ==================== شاشة كاملة ==================== */
 (function(){
