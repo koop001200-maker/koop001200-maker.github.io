@@ -1210,6 +1210,21 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
   .strip.many .cdb,.strip.many .cdon{font-size:.66rem;padding:.2rem .3rem}
   .strip.many .pl.active{transform:none}
 }
+/* أثناء القياس: بلا حركة انتقال، وإلا قيس الحجم في منتصفها فتذبذب التنسيق */
+#s-q.nomo,#s-q.nomo *{transition:none!important}
+#s-q .opt{transition-property:background-color,border-color,color,opacity,transform,box-shadow,filter}
+/* اسم صاحب الدور له ثلث السطر على الأقل، والشارات تلتفّ إلى سطرين إن ضاق المكان */
+@media (min-aspect-ratio:1/1){
+  .qtop .pills{flex:0 1 auto;min-width:0;flex-wrap:wrap;row-gap:.25rem}
+  .qtop #turnbar{flex:1 0 32%;min-width:0;line-height:1.35}
+}
+@media (min-aspect-ratio:1/1) and (max-height:380px){
+  .strip .aidsmini,.qtop #p-cat{display:none}
+  .strip .plbot:not(:has(.bdg)){display:none}
+  #s-q.tight .opts{gap:.35rem}
+  #s-q.tight .opt{min-height:2.7rem;padding-block:.25rem}
+  #s-q.tight .arch{padding:1rem 2rem .6rem}
+}
 /* «التالي» لا يختبئ خلف شريط الفرق، وتنسيق مضغوط للجوال بالعرض */
 @media (min-aspect-ratio:1/1){#s-rev{padding-bottom:calc(var(--sh,5rem) + 1rem)}}
 @media (min-aspect-ratio:1/1) and (max-height:480px){
@@ -11283,9 +11298,9 @@ const CATCH_GAP=300;       // فارق «العزيمة»: من تأخّر به�
 const SLOW_MUL=0.9;        // سؤال من انتهى وقته دون إجابة
 const EASY_PLUS=5;         // ثوانٍ إضافية في التحدّي الفردي السهل
 const SN_GAIN=50,SN_LOSS=50;   // 🎯 السرقة: صح +٥٠ للسارق، وخطأ −٥٠
-const AUTO_SHOW=2;         // تظهر الإجابات ويبدأ الوقت تلقائياً بعد عرض السؤال (ثوانٍ)
+const LOOK=3;              // مهلة رؤية الإجابات بعد عرضها، ثم يبدأ المؤقّت (ثوانٍ)
 const WHEEL_AUTO=3;        // تدور العجلة تلقائياً، ثم تُغلق بعد ظهور النتيجة (ثوانٍ)
-const SN_GUARD=3;          // حماية السؤال من السرقة بعد عرض الإجابات (ثوانٍ)
+const SN_GUARD=3;          // حماية السؤال من السرقة من بداية المؤقّت (ثوانٍ)
 const PASS_PTS=50;         // ↪️ تمرير السؤال: صح +٥٠ لمن مُرّر إليه، وخطأ ينقل ٥٠ منه إلى من مرّره
 const SN_TIME=10;          // وقت السارق (ثوانٍ، ويُضاف إليه وقت المطوّر)
 const SN_OWNER_MIN=10;     // إن أخطأ السارق عاد السؤال لصاحبه بما بقي من وقته، ولا يقلّ عن هذا
@@ -11517,11 +11532,11 @@ if(window.ResizeObserver){
   const ro=new ResizeObserver(()=>{const r=document.documentElement.style;
     const q=$("#s-q .qtop").offsetHeight,h=$("#strip").offsetHeight;
     if(q)r.setProperty("--qh",q+"px");if(h)r.setProperty("--sh",h+"px");requestAnimationFrame(()=>fit());});
-  ro.observe($("#s-q .qtop"));ro.observe($("#strip"));
+  ["#s-q .qtop","#strip","#s-q .arch","#opts","#aids"].forEach(k=>ro.observe($(k)));
   /* سؤال طويل: يُصغَّر التنسيق قليلاً ليبقى كل شيء ظاهراً بلا تمرير */
-  const sq=$("#s-q"),fit=()=>{sq.classList.remove("tight");if(sq.scrollHeight>sq.clientHeight+2)sq.classList.add("tight");};
+  const sq=$("#s-q"),fit=()=>{sq.classList.add("nomo");sq.classList.remove("tight");if(sq.scrollHeight>sq.clientHeight+2)sq.classList.add("tight");void sq.offsetHeight;sq.classList.remove("nomo");};
   const mo=new MutationObserver(()=>requestAnimationFrame(fit));
-  ["#qtext","#opts","#aids","#clue"].forEach(k=>mo.observe($(k),{childList:true,subtree:true,characterData:true}));
+  ["#qtext","#opts","#aids","#clue"].forEach(k=>mo.observe($(k),{childList:true,subtree:true,characterData:true,...(k==="#opts"?{attributes:true,attributeFilter:["style"]}:{})}));
   addEventListener("resize",fit);
 }
 /* ==================== شاشة كاملة ==================== */
@@ -11857,7 +11872,7 @@ function aidState(a){
 }
 function renderAids(){
   const box=$("#aids");box.innerHTML="";
-  if(!G.q||G.phase==="reading"||G.solo||G.tb||G.fin||G.risk||(G.sn&&G.sn.pass)||!F("aids")){box.style.display="none";syncSnBtns();return;}
+  if(!G.q||G.phase==="reading"||G.solo||G.tb||G.fin||G.risk||G.sn||!F("aids")){box.style.display="none";syncSnBtns();return;}
   box.style.display="";
   AIDS.forEach(a=>{
     const st=aidState(a);
@@ -11886,18 +11901,29 @@ function syncSnBtns(){
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
   });
 }
-/* حماية السؤال: لا سرقة في أول ٣ ثوانٍ من ظهور الإجابات، وتتوقف مع توقّف المؤقّت */
+/* بعد عرض الإجابات: مهلة لرؤيتها والمؤقّت واقف، ثم يبدأ المؤقّت، ثم تُتاح السرقة بعد ٣ ثوانٍ منه.
+   العدّ يقف ما دامت نافذة أو لافتة مفتوحة، والمساعدة تمنع السرقة أصلاً */
 let snGuardT=null;
-function startSnGuard(){
-  clearInterval(snGuardT);const q=G.q;
+const OVER="#help.on,#dev.on,#mp.on,#snpick.on,#wheel.on,#banner.on";
+function startLook(sec){
+  clearInterval(snGuardT);const q=G.q,own=!G.sn;let look=sec*1000,guard=SN_GUARD*1000,last=performance.now(),shown=-1;
+  G.look=sec;if(sec)pauseTimer();
   const tick=()=>{
-    if(G.q!==q||G.phase!=="answer"){clearInterval(snGuardT);G.snGuard=0;return;}
-    const left=Math.max(0,Math.ceil(SN_GUARD-elapsedNow()));
-    if(left===G.snGuard)return;
-    G.snGuard=left;syncSnBtns();
+    const now=performance.now(),dt=Math.min(250,now-last);last=now;
+    if(G.q!==q||G.phase!=="answer"){clearInterval(snGuardT);G.look=0;G.snGuard=0;return;}
+    const held=document.hidden||!!$(OVER);
+    if(look>0){
+      if(!held)look-=dt;
+      const k=Math.max(0,Math.ceil(look/1000));G.look=k;
+      if(k!==shown){shown=k;
+        if(own)setTurnbar(turnText(false)+(k?` · <span style="color:var(--gold-lit)">👀 الوقت بعد ${ar(k)}</span>`:""));
+        if(!k){G.qStart=performance.now();resumeTimer();}}
+    }else if(!held&&(tRAF||G.noTimer))guard-=dt;
+    const left=G.look+Math.max(0,Math.ceil(guard/1000));
+    if(left!==G.snGuard){G.snGuard=left;syncSnBtns();}
     if(!left)clearInterval(snGuardT);
   };
-  snGuardT=setInterval(tick,80);tick();syncSnBtns();
+  snGuardT=setInterval(tick,50);tick();syncSnBtns();
 }
 function snatchBy(t){
   const ss=snatchState();if(!ss.show||!ss.on||!snRivals().includes(t)){S.nope();return;}
@@ -12018,35 +12044,21 @@ function turnText(reading){
   const p=G.players[G.turn];
   if(G.solo)return `<b>${esc(p.name)}</b> · السلسلة ${ar(p.streak)}`;
   let s=`دور <b style="color:${p.color}">${p.icon} ${esc(p.name)}</b>`+(G.risk?" · العَقَبة":"")+(G.tb?" · سؤال الحسم":"")+(G.fin?" · رهان الختام":"");
-  if(reading)s+=` · <span style="color:var(--gold-lit)">اقرأ السؤال، والوقت يبدأ بعد لحظات</span>`;
+  if(reading)s+=` · <span style="color:var(--gold-lit)">اقرأ السؤال ثم اعرض الإجابات</span>`;
   return s;
 }
 
 /* ==================== الدور ==================== */
-/* عدّ تنازلي قصير بعد ظهور السؤال، ويتوقّف ما دامت نافذة أو لافتة مفتوحة */
-let autoShowT=null;
-function autoShow(){
-  clearInterval(autoShowT);
-  const q=G.q,b=$("#btn-show");let left=AUTO_SHOW*1000,last=performance.now(),n=-1;
-  const tick=()=>{
-    const now=performance.now(),dt=Math.min(250,now-last);last=now;
-    if(G.q!==q||G.phase!=="reading"){clearInterval(autoShowT);return;}
-    if(!document.hidden&&!$("#help.on,#dev.on,#mp.on,#snpick.on,#wheel.on,#banner.on"))left-=dt;
-    if(left<=0){clearInterval(autoShowT);showOpts();return;}
-    const k=Math.ceil(left/1000);if(k!==n){n=k;b.textContent=`اعرض الإجابات (${ar(k)})`;}
-  };
-  autoShowT=setInterval(tick,80);tick();
-}
 function startTurn(){
   G.phase="reading";markActive();renderAids();
   if(G.players[G.turn])G.aidSnap={...G.players[G.turn].aids};
   setTurnbar(turnText(true));
-  idleTimer(qTime(G.q));autoShow();
+  idleTimer(qTime(G.q));
   requestAnimationFrame(fitQ);
 }
 function showOpts(){
   if(G.phase!=="reading"||!G.q)return;
-  G.phase="answer";G.snGuard=SN_GUARD;S.buzz();
+  G.phase="answer";G.look=0;G.snGuard=SN_GUARD;S.buzz();
   $("#btn-show").style.display="none";$("#opts").style.display="";$("#s-q").classList.add("open");
   $$("#opts .opt").forEach(o=>o.style.fontSize="");$("#qtext").style.fontSize="";
   if(G.freeHint&&G.q.k&&!G.solo&&!G.tb&&!G.fin&&!G.risk){
@@ -12055,10 +12067,11 @@ function showOpts(){
   renderAids();markActive();setTurnbar(turnText(false));
   fitQ();
   G.qStart=performance.now();G.tAns=null;
-  startAnswerTimer();startSnGuard();
+  startAnswerTimer();startLook(G.solo?0:LOOK);
 }
 /* زمن الإجابة الفعلي من المؤقّت (لا يُحتسب فيه وقت التوقّف) */
 function elapsedNow(){
+  if(G.look)return 0;                           // أجاب قبل أن يبدأ المؤقّت
   if(G.noTimer)return (performance.now()-G.qStart)/1000;
   const left=tPaused?tLeft:Math.max(0,tEnd-performance.now());
   return Math.max(0,(tTot*1000-left)/1000)+(G.inExtra?G.tBase||0:0);
@@ -12215,7 +12228,7 @@ async function pickSnatch(t){
   G.sn={by:t.i,stage:"steal",left:G.snLeft,fail:false};
   stopTimer();G.phase="snwait";
   drawStrip();renderAids();showPoints();markActive();S.aid();
-  setTurnbar(`🎯 <b style="color:${t.color}">${t.icon} ${esc(t.name)}</b> يسرق سؤال <b style="color:${o.color}">${esc(o.name)}</b> · صح +${ar(SN_GAIN)} · خطأ −${ar(SN_LOSS)}`);
+  setTurnbar(`🎯 <b style="color:${t.color}">${t.icon} ${esc(t.name)}</b> يسرق سؤال <b style="color:${o.color}">${esc(o.name)}</b>`);
   await banner("🎯 سرقة!",t.name+" يسرق سؤال "+o.name,"red",1400);
   G.phase="answer";G.qStart=performance.now();
   renderAids();
@@ -12325,6 +12338,7 @@ async function usePass(p,t){
   if(passWhy(p)||!passTo(p).includes(t)){closeSnatch();S.nope();return;}
   $("#snpick").classList.remove("on");G.snWas=false;
   p.passN--;
+  const fresh=G.phase==="reading"||G.look>0;
   if(G.phase==="reading"){                       // لم تُعرض الإجابات بعد: تُعرض الآن للفريق الآخر
     if(G.freeHint){p.nxHint=true;G.freeHint=false;}
     showOpts();
@@ -12339,6 +12353,7 @@ async function usePass(p,t){
   renderAids();
   if(G.noTimer){stopTimer();$("#tnum").textContent="∞";}
   else{$("#timer").classList.remove("frozen","inf");startTimer(qTime(G.q),snatchTimeout);}
+  if(fresh)startLook(LOOK);                      // لم يرَ الإجابات كفاية: له المهلة نفسها
 }
 function passEnd(j,ok){
   const t=G.players[G.sn.by],o=G.players[G.turn];
@@ -12915,7 +12930,7 @@ function buildGuide(host){
       const draw=()=>{bar.style.width=Math.min(100,sc/T*100)+"%";out.textContent=sc>=T?"🏁 بلغنا الهدف — تُكمَل الجولة ثم يُعلَن الفائز":ar(sc)+" / "+ar(T);};
       d.onclick=e=>{const a=e.target.dataset.a;if(a==="ok")sc+=100;if(a==="rs")sc=0;if(a)draw();};draw();}},
    {i:"🧭",tab:"الدور",h:"كيف يسير الدور؟",pts:["الأسئلة تُقرأ على الفريق صاحب الدور"],
-    demo(d){const st=["١ اقرأ السؤال","٢ تظهر الإجابات بعد ثانيتين ⏱️","٣ اختر الإجابة","٤ التالي ▶"];let k=0;
+    demo(d){const st=["١ اقرأ السؤال","٢ اعرض الإجابات 👀 ثم يبدأ الوقت بعد ٣ ثوانٍ","٣ اختر الإجابة","٤ التالي ▶"];let k=0;
       d.innerHTML=`<div class="gd-steps">${st.map(x=>`<span class="gd-step">${x}</span>`).join('<span>←</span>')}</div><button class="gd-b" type="button">الخطوة التالية</button>`;
       const els=[...d.querySelectorAll(".gd-step")],draw=()=>els.forEach((e,i)=>e.classList.toggle("on",i===k));
       d.querySelector("button").onclick=()=>{k=(k+1)%4;draw();};draw();}},
