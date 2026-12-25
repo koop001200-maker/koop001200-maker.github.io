@@ -1108,6 +1108,11 @@ html[data-theme="light"] .hint{color:var(--bone-dim)}      /* لا لوحة مف
 .ctop .chg{padding:.25rem .5rem}
 .csn{color:#fff;border:.16rem solid #FFB3A8;background:linear-gradient(180deg,#E0503F,#B3281A)}
 .csn small{color:rgba(255,255,255,.88)}
+.csn.guard{background:rgba(20,80,59,.14);border:.16rem dashed var(--emerald-lit);color:var(--bone);animation:none;cursor:default}
+.csn.guard small{color:var(--bone-dim)}
+.snx.guard:disabled{opacity:1;width:auto;height:1.9rem;padding:0 .6rem;border-radius:1rem;border:.12rem solid var(--emerald-lit);
+  background:rgba(31,161,115,.16);color:var(--bone)}
+.snx.guard .sl{display:inline}
 html[data-theme="light"] .copt,html[data-theme="light"] .cqt{background:rgba(255,255,255,.72);border-color:rgba(122,93,12,.28)}
 html[data-theme="light"] .ctop .chg{border-color:rgba(122,93,12,.35);background:rgba(255,255,255,.5)}
 html[data-theme="light"] .copt.fp{border-color:var(--gold);background:rgba(201,162,39,.25)}
@@ -11192,6 +11197,7 @@ const SLOW_MUL=0.9;        // سؤال من انتهى وقته دون إجاب�
 const BONUS_EVERY=10;      // عجلة المكافآت لكل فريق كل ١٠ جولات
 const EASY_PLUS=5;         // ثوانٍ إضافية في التحدّي الفردي السهل
 const SN_GAIN=50,SN_LOSS=50;   // 🎯 السرقة: صح +٥٠ للسارق، وخطأ −٥٠
+const SN_GUARD=3;          // حماية السؤال من السرقة بعد عرض الإجابات (ثوانٍ)
 const SN_TIME=10;          // وقت السارق (ثوانٍ، ويُضاف إليه وقت المطوّر)
 const SN_OWNER_MIN=10;     // إن أخطأ السارق عاد السؤال لصاحبه بما بقي من وقته، ولا يقلّ عن هذا
 const GAME_NAME=CONFIG.name;
@@ -11766,7 +11772,24 @@ function syncSnBtns(){
     b.classList.toggle("me",!ss.show||!p||p.i===G.turn);
     b.classList.toggle("used",!!(p&&p.aids.snatch));
     b.disabled=!riv.includes(p);
+    const gd=!!ss.guard&&snRivals().includes(p);
+    b.classList.toggle("guard",gd);
+    const h=gd?`🛡️<span class="sl">${ar(ss.guard)}</span>`:'🎯<span class="sl">اسرق</span>';
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
   });
+}
+/* حماية السؤال: لا سرقة في أول ٣ ثوانٍ من ظهور الإجابات، وتتوقف مع توقّف المؤقّت */
+let snGuardT=null;
+function startSnGuard(){
+  clearInterval(snGuardT);const q=G.q;
+  const tick=()=>{
+    if(G.q!==q||G.phase!=="answer"){clearInterval(snGuardT);G.snGuard=0;return;}
+    const left=Math.max(0,Math.ceil(SN_GUARD-elapsedNow()));
+    if(left===G.snGuard)return;
+    G.snGuard=left;syncSnBtns();
+    if(!left)clearInterval(snGuardT);
+  };
+  snGuardT=setInterval(tick,80);tick();syncSnBtns();
 }
 function snatchBy(t){
   const ss=snatchState();if(!ss.show||!ss.on||!snRivals().includes(t)){S.nope();return;}
@@ -11891,7 +11914,7 @@ function startTurn(){
 }
 function showOpts(){
   if(G.phase!=="reading"||!G.q)return;
-  G.phase="answer";S.buzz();
+  G.phase="answer";G.snGuard=SN_GUARD;S.buzz();
   $("#btn-show").style.display="none";$("#opts").style.display="";$("#s-q").classList.add("open");
   $$("#opts .opt").forEach(o=>o.style.fontSize="");$("#qtext").style.fontSize="";
   if(G.freeHint&&G.q.k&&!G.solo&&!G.tb&&!G.fin&&!G.risk){
@@ -11900,7 +11923,7 @@ function showOpts(){
   renderAids();markActive();setTurnbar(turnText(false));
   fitQ();
   G.qStart=performance.now();G.tAns=null;
-  startAnswerTimer();
+  startAnswerTimer();startSnGuard();
 }
 /* زمن الإجابة الفعلي من المؤقّت (لا يُحتسب فيه وقت التوقّف) */
 function elapsedNow(){
@@ -12016,6 +12039,7 @@ function snatchState(){
   if(G.phase!=="answer")return {show:true,on:false,why:""};
   if((G.qAids||[]).length||G.hinted)return {show:true,on:false,why:"بعد مساعدة صاحب السؤال"};
   if(!snRivals().length)return {show:true,on:false,why:"استُخدمت"};
+  if(G.snGuard>0)return {show:true,on:false,why:"محمي",guard:G.snGuard};
   return {show:true,on:true,why:""};
 }
 const snOpen=()=>$("#snpick").classList.contains("on");
@@ -12640,7 +12664,7 @@ function buildGuide(host){
     demo(d){const A=[["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
       d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]} ${a[1]}</button>`).join("")}</div><div class="gd-out">اضغط على مساعدة</div>`;
       d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][2];};}},
-   {i:"🕵️",tab:"السرقة",h:"اسرق سؤال غيرك",pts:["زرّ 🎯 عند اسم فريقك — قبل أن يجيب صاحب الدور","بعد السرقة: لا مساعدات"],
+   {i:"🕵️",tab:"السرقة",h:"اسرق سؤال غيرك",pts:["السؤال محميّ 🛡️ أول ٣ ثوانٍ بعد عرض الإجابات","ثم زرّ 🎯 عند اسم فريقك — قبل أن يجيب صاحب الدور","بعد السرقة: لا مساعدات"],
     demo(d){d.innerHTML=`<div class="gd-btns"><button class="gd-b" data-k="1">✔ سرقنا وأصبنا</button><button class="gd-b" data-k="0">✘ سرقنا وأخطأنا</button></div><div class="gd-out">جرّب الحالتين</div>`;
       d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelector(".gd-out").textContent=k==="1"?"لنا +٥٠ · وصاحب السؤال ٠":"علينا −٥٠ · ويعود السؤال لصاحبه بنقاطه كاملة";};}},
    {i:"🔥",tab:"الكومبو",h:"إجابات متتالية = نقاط أكثر",pts:["من الثانية المتتالية ×١٫١ ثم يزيد ٠٫١ حتى ×١٫٥","انتهى وقتك؟ سؤالك التالي ×٠٫٩"],
@@ -13273,7 +13297,7 @@ function mpSnap(){
     if(G.phase==="answer"&&!G.solo&&!G.tb&&!G.fin&&!G.risk&&!G.sn&&F("aids"))
       s.aids=AIDS.map(a=>{const st=aidState(a);return [a.id,a.icon,aidName(a),a.id==="dbl"?"×٢ · الخطأ −٥٠":"−"+ar(a.cost),st.on?1:0,st.why];});
     const ss=snatchState();
-    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?G.sn.stage:""];
+    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?G.sn.stage:"",ss.guard?snRivals().map(t=>t.i):0];
     s.tm=G.phase==="reading"?{inf:noTimer()?1:0,run:0,left:qTime(q)*1000}
       :{inf:G.noTimer?1:0,run:tRAF?1:0,e:tRAF?Math.round(tEnd/100):0,left:tRAF?0:Math.round(tPaused?tLeft:0),fz:G.frozen?1:0};
   }
@@ -13521,6 +13545,8 @@ function ctlQView(){
     if(T!=null&&riv.includes(T))h+=`<button type="button" class="csn" data-a="snatch" style="--pc:${P[T][1]}">🎯 اسرقوا السؤال<small>صح +${ar(SN_GAIN)} لكم · خطأ −${ar(SN_LOSS)} ويعود السؤال لصاحبه</small></button>`;
     else if(MPC.pres&&riv.length)h+=`<div class="cnote">🎯 سرقة لفريق:</div><div class="cgrid">`+riv.map(i=>`<button type="button" class="ctb" data-a="snatch" data-v="${i}" style="--pc:${P[i][1]}"><span>🎯</span>${esc(P[i][0])}</button>`).join("")+`</div>`;
   }
+  if(s.sn&&s.sn[3]&&ph==="answer"&&!s.sp&&T!=null&&s.sn[3].includes(T))
+    h+=`<button type="button" class="csn guard" disabled>🛡️ السؤال محميّ<small>تتاح السرقة بعد ${ar(SN_GUARD)} ثوانٍ من عرض الإجابات</small></button>`;
   if(ph==="answer"&&!my)h+=`<div class="cnote">${s.sn&&s.sn[2]==="steal"?"🎯 "+tchip(P[s.by])+" يسرق السؤال":"دور "+tchip(P[s.turn])+" — يجيب من جواله أو من الشاشة"}</div>`;
   if(ph==="locked")h+=`<div class="cnote">قُفلت الإجابة… لحظات</div>`;
   return h;
