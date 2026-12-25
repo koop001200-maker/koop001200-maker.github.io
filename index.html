@@ -459,6 +459,8 @@ html[data-theme="light"] .rules{background:rgba(255,255,255,.6)}
 .seg{display:inline-flex;border:.12rem solid var(--gold-dim);border-radius:.7rem;overflow:hidden}
 .seg button{font-family:inherit;font-size:1.02rem;font-weight:800;padding:.45rem 1rem;background:transparent;color:var(--bone-dim);border:0;cursor:pointer}
 .seg button+button{border-inline-start:.12rem solid var(--gold-dim)}
+.seg.evr button{padding:.45rem .85rem;min-width:2.6rem}
+@media (max-aspect-ratio:1/1){.seg.evr button{padding:.45rem .5rem;min-width:2.2rem;font-size:.95rem}}
 .seg button.on{background:rgba(201,162,39,.2);color:var(--gold-lit)}
 .seg button:focus-visible{outline:.2rem solid var(--gold-lit);outline-offset:-.2rem}
 #lengrid .chip{width:11rem;height:6rem}
@@ -739,6 +741,7 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
   #s-q .aid .an{font-size:.92rem}
   #s-q .aid .ap{font-size:.72rem;padding:.05rem .3rem}
   .pl .aidsmini{gap:.08rem}
+  .pl .plbot{flex-wrap:wrap}
   .pl .aidsmini i{font-size:.7rem}
   #turnbar{order:3;flex:1 1 100%;font-size:1.05rem}
   .pl .pf{display:none}
@@ -877,6 +880,7 @@ html[data-theme="light"] #dev-pin{background:#fff}
 /* اختيار ضحية الخطف في العجلة */
 .wpick{display:none;flex-direction:column;align-items:center;gap:.5rem}
 .wpick.on{display:flex}
+#wheel:has(.wpick.on) #wleg{display:none}
 .wpq{font-size:1.25rem;font-weight:800;color:var(--bone)}
 .wpick .wpb{font-family:inherit;font-size:1.25rem;font-weight:900;padding:.5rem 1.4rem;border-radius:.8rem;cursor:pointer;min-width:14rem;
   border:.16rem solid var(--pc);background:color-mix(in srgb,var(--pc) 22%,transparent);color:var(--bone);display:flex;gap:.6rem;align-items:center;justify-content:center}
@@ -1273,6 +1277,11 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
         <button type="button" data-v="off">مخفية (عائلي)</button>
         <button type="button" data-v="on">تظهر</button>
       </div></div>
+    <div class="setrow"><span class="setl">🚧 العقبة كل كم جولة؟</span>
+      <div class="seg evr" id="set-risk"></div></div>
+    <div class="setrow"><span class="setl">🎁 المكافآت كل كم جولة؟</span>
+      <div class="seg evr" id="set-bonus"></div></div>
+    <div class="setn dim" id="set-special"></div>
     <div class="setrow"><span class="setl">التصنيفات</span>
       <div class="catchips" id="set-cats"></div></div>
     <div class="setrow"><span class="setl">أرقام المفاتيح</span>
@@ -11211,12 +11220,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 const BASE=100;            // نقاط كل سؤال
 const AID_RESET=5;         // تتجدّد المساعدات كل ٥ جولات
-const RISK_EVERY=4;        // العَقَبة كل ٤ جولات
+const EVERY=[3,4,5,6,8,10];  // ما يُختار في الإعدادات: العقبة أو المكافآت كل كم جولة
+const SURV_GAIN=50;        // جائزة من نجا من العقبة
+const DEBT=100;            // «خصم معلّق»: يسقط إن أصاب سؤاله القادم، ويُخصم إن أخطأ
 const DBL_LOSS=50;         // خسارة المضاعفة عند الخطأ
 const CATCH_MAX=3;        // أقصى مرّات تدور فيها عجلة العزيمة لكل فريق في المسابقة الواحدة
 const CATCH_GAP=300;       // فارق «العزيمة»: من تأخّر بها تدور له عجلة العزيمة قبل سؤاله
 const SLOW_MUL=0.9;        // سؤال من انتهى وقته دون إجابة
-const BONUS_EVERY=10;      // عجلة المكافآت لكل فريق كل ١٠ جولات
 const EASY_PLUS=5;         // ثوانٍ إضافية في التحدّي الفردي السهل
 const SN_GAIN=50,SN_LOSS=50;   // 🎯 السرقة: صح +٥٠ للسارق، وخطأ −٥٠
 const SN_GUARD=3;          // حماية السؤال من السرقة بعد عرض الإجابات (ثوانٍ)
@@ -11245,15 +11255,17 @@ const CAPS={500:20,1000:35,1500:50};   // سقف أمان لعدد الجولا�
    k: نوع الأثر · v: قيمته · w: الوزن (الاحتمال) · lab: على العجلة · full: الوصف */
 const WHEELS={
   risk:{title:"عجلة العَقَبة",cls:"risk",segs:[
-    {lab:"خصم ٥٠",       full:"خصم ٥٠ نقطة",                    k:"sub",  v:50, w:13.5,col:"#1F6F55"},
-    {lab:"خصم ١٠٠",      full:"خصم ١٠٠ نقطة",                   k:"sub",  v:100,w:13.5,col:"#8A6C10"},
-    {lab:"قفل|المساعدات", full:"مساعداتك مقفلة جولتين",           k:"lockMe",v:2, w:13.5,col:"#34506E"},
-    {lab:"نصف|النقاط",   full:"خصم نصف نقاطك",                  k:"pct",  v:50, w:13.5,col:"#7A2E24"},
-    {lab:"عفو",          full:"عفوٌ هذه المرّة — بلا عقوبة",     k:"none", v:0,  w:4.5, col:"#0E8A5F"},
-    {lab:"التالي|بالنصف", full:"سؤالك التالي بنصف النقاط",        k:"half", v:.5, w:13.5,col:"#2B4E7A"},
-    {lab:"هديّة|للمنافس", full:"٥٠ من نقاطك للفريق التالي",       k:"gift", v:50, w:13.5,col:"#6A4A1A"},
-    {lab:"خصم ٢٠٠",      full:"خصم ٢٠٠ نقطة",                   k:"sub",  v:200,w:13.5,col:"#5B3A7A"},
-    {lab:"",             full:"خصم كل النقاط!",                 k:"pct",  v:100,w:1,   col:"#E0301E"}
+    {lab:"خصم ٥٠",       full:"خصم ٥٠ نقطة",                    k:"sub",  v:50, w:12,col:"#1F6F55"},
+    {lab:"خصم ١٠٠",      full:"خصم ١٠٠ نقطة",                   k:"sub",  v:100,w:12,col:"#8A6C10"},
+    {lab:"قفل|المساعدات", full:"مساعداتك مقفلة جولتين",           k:"lockMe",v:2, w:11,col:"#34506E"},
+    {lab:"نصف|النقاط",   full:"خصم نصف نقاطك",                  k:"pct",  v:50, w:10,col:"#7A2E24"},
+    {lab:"خصم|معلّق",    full:"خصم ١٠٠ معلّق: أصب سؤالك القادم فيسقط", k:"debt",v:100,w:11,col:"#A2541B"},
+    {lab:"عفو",          full:"عفوٌ هذه المرّة — بلا عقوبة",     k:"none", v:0,  w:5, col:"#0E8A5F"},
+    {lab:"التالي|بالنصف", full:"سؤالك التالي بنصف النقاط",        k:"half", v:.5, w:11,col:"#2B4E7A"},
+    {lab:"هديّة|للمنافس", full:"أهدِ ٥٠ من نقاطك لمنافس تختاره",  k:"gift", v:50, w:11,col:"#6A4A1A"},
+    {lab:"وقتك|أقصر",    full:"وقتك أقصر ٥ ثوانٍ جولتين",        k:"shortMe",v:2,w:7, col:"#1D5C6B"},
+    {lab:"خصم ٢٠٠",      full:"خصم ٢٠٠ نقطة",                   k:"sub",  v:200,w:9, col:"#5B3A7A"},
+    {lab:"",             full:"خصم كل النقاط!",                 k:"pct",  v:100,w:1, col:"#E0301E"}
   ]},
   catch:{title:"عجلة العزيمة",cls:"catch",segs:[
     {lab:"×٣",            full:"سؤالك هذا ×٣",                       k:"mul",   v:3, w:20,col:"#0E7A52"},
@@ -11265,15 +11277,16 @@ const WHEELS={
     {lab:"وقت|المتصدّر",   full:"وقت المتصدّر أقصر ٥ ثوانٍ جولتين",    k:"shortLead",v:5,w:11,col:"#7A2E24"}
   ]},
   bonus:{title:"عجلة المكافآت",cls:"bonus",segs:[
-    {lab:"+٥٠",           full:"٥٠ نقطة هديّة",                       k:"add",   v:50, w:10,col:"#1F6F55"},
-    {lab:"🛡️ حصانة|لجولة", full:"بطاقة حصانة لجولة كاملة",                k:"immCard",v:0, w:14,col:"#34506E"},
-    {lab:"خطف ١٠٠|تختاره", full:"اخطف ١٠٠ نقطة من فريق تختاره",        k:"stealPick",v:100,w:16,col:"#7A2E24"},
-    {lab:"×٢|القادم",      full:"سؤالك القادم ×٢ بلا مخاطرة",           k:"mul",   v:2,  w:14,col:"#0E7A52"},
+    {lab:"+٥٠",           full:"٥٠ نقطة هديّة",                       k:"add",   v:50, w:9, col:"#1F6F55"},
+    {lab:"🛡️ حصانة|لجولة", full:"بطاقة حصانة لجولة كاملة",                k:"immCard",v:0, w:13,col:"#34506E"},
+    {lab:"خطف ١٠٠|تختاره", full:"اخطف ١٠٠ نقطة من فريق تختاره",        k:"stealPick",v:100,w:14,col:"#7A2E24"},
+    {lab:"×٢|القادم",      full:"سؤالك القادم ×٢ بلا مخاطرة",           k:"mul",   v:2,  w:12,col:"#0E7A52"},
     {lab:"+١٠٠",          full:"١٠٠ نقطة هديّة",                      k:"add",   v:100,w:6, col:"#8A6C10"},
-    {lab:"تلميحة|مجانية",  full:"تلميحة مجانية في سؤالك القادم",         k:"hint",  v:0,  w:12,col:"#2B4E7A"},
-    {lab:"↪️ تمرير|السؤال", full:"بطاقة تمرير السؤال لمنافس",              k:"passCard",v:0,w:14,col:"#A2541B"},
+    {lab:"تلميحة|مجانية",  full:"تلميحة مجانية في سؤالك القادم",         k:"hint",  v:0,  w:10,col:"#2B4E7A"},
+    {lab:"↪️ تمرير|السؤال", full:"بطاقة تمرير السؤال لمنافس",              k:"passCard",v:0,w:13,col:"#A2541B"},
     {lab:"+١٥٠",          full:"١٥٠ نقطة هديّة!",                     k:"add",   v:150,w:2, col:"#B8860B"},
-    {lab:"+١٠|ثوانٍ",      full:"١٠ ثوانٍ إضافية في سؤالك القادم",      k:"time",  v:10, w:12,col:"#5B3A7A"}
+    {lab:"+١٠|ثوانٍ",      full:"١٠ ثوانٍ إضافية في سؤالك القادم",      k:"time",  v:10, w:9, col:"#5B3A7A"},
+    {lab:"🎁|الصناديق",    full:"اختر صندوقاً من ثلاثة: كلها مكسب",      k:"box",   v:0,  w:12,col:"#1D5C6B"}
   ]}
 };
 Object.values(WHEELS).forEach(W=>W.tot=W.segs.reduce((s,x)=>s+x.w,0));
@@ -11325,6 +11338,9 @@ const FEATS=[
 if(!SET.feat||typeof SET.feat!=="object")SET.feat={};
 FEATS.forEach(f=>{if(typeof SET.feat[f.id]!=="boolean")SET.feat[f.id]=true;});
 const F=id=>SET.feat[id]!==false;
+if(!EVERY.includes(SET.riskEvery))SET.riskEvery=4;
+if(!EVERY.includes(SET.bonusEvery))SET.bonusEvery=5;
+const isRiskRound=n=>F("risk")&&n%SET.riskEvery===0,isBonusRound=n=>F("bonus")&&n%SET.bonusEvery===0;
 const noTimer=()=>SET.devTime==="inf";
 const soloEasy=()=>G.solo&&SET.soloDiff==="easy";
 const saveSet=()=>store.set(K_SET,SET);
@@ -11415,7 +11431,7 @@ const G={players:[],n:4,target:SET.target,cap:35,idx:0,turn:0,q:null,reached:fal
 function freshStats(){return {score:0,streak:0,best:0,right:0,wrong:0,timeouts:0,saved:0,survived:0,fell:0,
   aids:freshAids(),slow:false,half:false,catchOn:false,catchUsed:0,catchSpins:0,fastest:null,slowest:null,aidsUsed:0,
   ansTime:0,ansN:0,maxDef:0,bigGain:0,catStat:{},out:false,snN:0,snOk:0,
-  nxMul:1,nxHint:false,nxTime:0,nxSteal:false,immN:0,passN:0,immTo:0,lockN:0,shortN:0,bonusR:-1,spins:0};}
+  nxMul:1,nxHint:false,nxTime:0,nxSteal:false,immN:0,passN:0,immTo:0,debt:0,lockN:0,shortN:0,bonusR:-1,spins:0};}
 function newPlayer(i,name,color,icon){return Object.assign({i,name,color,icon,ni:0},freshStats());}
 
 const curScr=()=>$$(".screen").find(s=>s.classList.contains("on"))?.id;
@@ -11624,6 +11640,7 @@ function drawStrip(){
     if(p.nxHint)b.push('<span class="bdg cu" title="تلميحة مجانية">💡</span>');
     if(p.nxTime)b.push(`<span class="bdg cu" title="وقت إضافي">+${ar(p.nxTime)}ث</span>`);
     if(p.lockN>0||(G.locked&&G.turn===p.i&&G.running))b.push('<span class="bdg slow" title="المساعدات مقفلة">🔒</span>');
+    if(p.debt)b.push(`<span class="bdg slow" title="خصم معلّق: يسقط إن أصاب سؤاله القادم">📌−${ar(p.debt)}</span>`);
     if(p.shortN>0)b.push('<span class="bdg slow" title="وقت أقصر">⏳−٥</span>');
     if(p.slow)b.push('<span class="bdg slow" title="انتهى وقته في السؤال السابق">⏱×٠٫٩</span>');
     if(p.half)b.push('<span class="bdg half" title="سؤاله التالي بالنصف">½</span>');
@@ -11837,7 +11854,7 @@ function showPoints(){
   if(G.solo){el.textContent="خطأ واحد ينهي التحدّي";return;}
   if(G.tb){el.textContent="من أخطأ خرج";return;}
   if(G.fin){el.textContent="🎲 رهان الختام · الرهان سرّي";return;}
-  if(G.risk){el.textContent="العَقَبة · ٠ أو عجلة الحظ";return;}
+  if(G.risk){el.textContent="العَقَبة · النجاة +"+ar(SURV_GAIN)+" أو العجلة";return;}
   if(G.sn&&G.sn.pass){el.textContent="↪️ سؤال ممرَّر · صح +"+ar(PASS_PTS)+" · خطأ −"+ar(PASS_PTS);return;}
   if(G.sn&&G.sn.stage==="steal"){el.textContent="🎯 سرقة · صح +"+ar(SN_GAIN)+" · خطأ −"+ar(SN_LOSS);return;}
   const p=G.players[G.turn],P=potential(p);
@@ -11998,10 +12015,20 @@ function onTimeout(){
   if(G.dbl&&!G.risk&&!immune(p))award(p,-DBL_LOSS);
   p.half=false;p.slow=F("slow")&&!immune(p);drawStrip();       // سؤاله التالي ×٠٫٩
   if(G.risk)return riskFall(p).then(()=>reveal(G.turn,false,null,{timeout:true,risk:true}));
-  reveal(G.turn,false,null,{timeout:true});
+  const debt=settleDebt(p,false);drawStrip();
+  reveal(G.turn,false,null,{timeout:true,debt});
 }
 
 /* ==================== الإجابة ==================== */
+/* «خصم معلّق» من عجلة العقبة: يُحسم بأول سؤال عادي يجيبه الفريق */
+function settleDebt(p,ok){
+  if(!p.debt)return "";
+  const d=p.debt;p.debt=0;
+  if(ok)return "ok:سقط الخصم المعلّق "+ar(d);
+  if(immune(p))return "ok:🛡️ الحصانة أسقطت الخصم المعلّق";
+  const l=Math.min(d,p.score);if(l)award(p,-l);
+  return "no:الخصم المعلّق −"+ar(l);
+}
 function pressOpt(j){
   if(!G.q||G.phase!=="answer")return;
   if(G.killed.includes(j)){S.nope();return;}
@@ -12041,7 +12068,7 @@ function resolveSingle(pi,ok,chosen){
   }
   if(G.risk){
     p.slow=false;
-    if(ok){p.right++;p.survived++;p.catStat[cat][0]++;S.correct();flash(p,true);drawStrip();return reveal(pi,true,chosen,{risk:true});}
+    if(ok){p.right++;p.survived++;p.catStat[cat][0]++;S.correct();award(p,SURV_GAIN);return reveal(pi,true,chosen,{risk:true});}
     p.wrong++;p.streak=0;S.wrong();markWrong(chosen);drawStrip();
     return riskFall(p).then(()=>reveal(pi,false,chosen,{risk:true}));
   }
@@ -12059,14 +12086,15 @@ function resolveSingle(pi,ok,chosen){
       const top=[...G.players].filter(x=>x!==p&&!immune(x)).sort((a,b)=>b.score-a.score)[0];
       if(top&&top.score>0){const amt=Math.min(100,top.score);award(top,-amt);award(p,amt);stolen={from:top.name,amt};}
     }
-    reveal(pi,true,chosen,{pts:F.pts,mlab:F.mlab,flab:F.flab,stolen});
+    reveal(pi,true,chosen,{pts:F.pts,mlab:F.mlab,flab:F.flab,stolen,debt:settleDebt(p,true)});
   }else{
     p.streak=0;p.wrong++;S.wrong();
     const lostDbl=G.dbl&&!immune(p),saved=G.dbl&&!lostDbl;
     if(lostDbl)award(p,-DBL_LOSS);
+    const debt=settleDebt(p,false);
     p.slow=false;p.half=false;drawStrip();
     markWrong(chosen);flash(p,false);
-    reveal(pi,false,chosen,{lostDbl,saved});
+    reveal(pi,false,chosen,{lostDbl,saved,debt});
   }
 }
 
@@ -12296,13 +12324,15 @@ function activeWheel(kind){
 function wheelPick(W){let r=Math.random()*W.tot;for(const s of W.segs){if((r-=s.w)<0)return s;}return W.segs[0];}
 /* تطبيق نتيجة العجلة — يعيد وصفاً قصيراً لما حدث */
 function applyWheel(kind,p,s){
-  const nextTeam=()=>G.players[(p.i+1)%G.players.length];
   switch(s.k){
     case "sub":{const l=Math.min(p.score,s.v);if(l)award(p,-l);return {loss:l};}
     case "pct":{const l=Math.round(p.score*s.v/100);if(l>0)award(p,-l);return {loss:l};}
     case "half":p.half=true;return {loss:0};
     case "lockMe":p.lockN=Math.max(p.lockN,s.v);return {loss:0};
-    case "gift":{const t=nextTeam(),l=Math.min(p.score,s.v);if(l){award(p,-l);award(t,l);}return {loss:l,note:"إلى "+t.name};}
+    case "gift":return p.score>0?{pick:true}:{loss:0,note:"لا نقاط عندك تهديها"};
+    case "box":return {pick:true};
+    case "debt":p.debt+=DEBT;return {loss:0,note:"وإن أخطأت فيه خُصمت"};
+    case "shortMe":p.shortN=Math.max(p.shortN,s.v);return {loss:0};
     case "none":return {loss:0};
     case "mul":p.nxMul=Math.max(p.nxMul,s.v);p.nxMulSrc=kind==="catch"?"العزيمة":"المكافأة";return {};
     case "hint":p.nxHint=true;return {};
@@ -12374,22 +12404,39 @@ function spinWheel(kind,p){
         idle=setTimeout(finish,G.fastWheel?200:12000);           // متابعة تلقائية إن لم يضغط أحد
       };
       if(!r.pick)return allowGo();
-      /* «اخطف ١٠٠ من فريق تختاره»: يختار الفريق ضحيّته */
-      const others=G.players.filter(x=>x!==p&&!x.out&&!immune(x)),box2=$("#wpick");
-      if(!others.length){wr.innerHTML="🛡️ كل المنافسين محصّنون<small>لا خطف هذه المرّة</small>";return allowGo();}
+      /* شريحة فيها اختيار: خطف من فريق، أو هديّة لفريق، أو صندوق من ثلاثة */
+      const box2=$("#wpick"),steal=s.k==="stealPick";
+      const teams=G.players.filter(x=>x!==p&&!x.out&&!(steal&&immune(x)));
+      if(s.k!=="box"&&!teams.length){wr.innerHTML="🛡️ كل المنافسين محصّنون<small>لا خطف هذه المرّة</small>";return allowGo();}
+      const boxes=shuffle(["+٥٠ نقطة","+١٠٠ نقطة",Math.random()<.5?"🛡️ بطاقة حصانة":"↪️ بطاقة تمرير"]);
+      const list=s.k==="box"?boxes.map((_,i)=>({i,color:"#C9A227",icon:"🎁",name:"الصندوق "+ar(i+1)})):teams;
+      const say=(h,cls)=>{wr.innerHTML=h;wr.className="wres pop "+cls;};
       const doPick=t=>{
-        if(!box2.classList.contains("on"))return;box2.classList.remove("on");clearTimeout(idle);
-        const amt=Math.min(s.v,t.score);if(amt){award(t,-amt);award(p,amt);}
-        log.gain=amt;log.lab="خطف "+ar(amt)+" من "+t.name;S.combo(3);
-        wr.innerHTML=esc(amt?`خطف ${ar(amt)} نقطة من ${t.name}`:`${t.name} لا نقاط عنده — لم يخطف شيئاً`);
-        wr.className="wres pop good";allowGo();
+        if(!t||!box2.classList.contains("on"))return;box2.classList.remove("on");clearTimeout(idle);
+        if(steal){
+          const amt=Math.min(s.v,t.score);if(amt){award(t,-amt);award(p,amt);}
+          log.gain=amt;log.lab="خطف "+ar(amt)+" من "+t.name;S.combo(3);
+          say(esc(amt?`خطف ${ar(amt)} نقطة من ${t.name}`:`${t.name} لا نقاط عنده — لم يخطف شيئاً`),"good");
+        }else if(s.k==="gift"){
+          const amt=Math.min(s.v,p.score);award(p,-amt);award(t,amt);
+          log.loss=amt;log.lab="أهدى "+ar(amt)+" إلى "+t.name;S.aid();
+          say(esc(`${ar(amt)} نقطة هديّة إلى ${t.name}`),"bad");
+        }else{
+          const w=boxes[t.i];S.combo(4);
+          if(w[0]==="+"){const n=w.includes("١٠٠")?100:50;award(p,n);log.gain=n;}
+          else{if(w.includes("حصانة"))p.immN++;else p.passN++;drawStrip();}
+          log.lab="الصندوق: "+w;
+          say(esc(w)+`<small>في الصندوقين الآخرين: ${boxes.filter((_,i)=>i!==t.i).map(esc).join(" و ")}</small>`,"good");
+        }
+        allowGo();
       };
-      box2.innerHTML=`<div class="wpq">${esc(p.name)}: من تخطف منه ١٠٠ نقطة؟</div>`+others.map((t,i)=>
+      box2.innerHTML=`<div class="wpq">${esc(p.name)}: ${steal?"من تخطف منه ١٠٠ نقطة؟":s.k==="gift"?"لمن تهدي ٥٠ من نقاطك؟":"اختر صندوقاً"}</div>`+list.map(t=>
         `<button type="button" class="wpb" data-i="${t.i}" style="--pc:${t.color}"><span>${t.icon}</span>${esc(t.name)}</button>`).join("");
       box2.classList.add("on");
-      box2.querySelectorAll(".wpb").forEach(bt=>bt.onclick=()=>doPick(G.players[+bt.dataset.i]));
-      // إن لم يختر أحد: يُخطف من أعلى المنافسين
-      idle=setTimeout(()=>doPick(others.slice().sort((a,b)=>b.score-a.score)[0]),G.fastWheel?150:25000);
+      box2.querySelectorAll(".wpb").forEach(bt=>bt.onclick=()=>doPick(list.find(t=>t.i===+bt.dataset.i)));
+      // إن لم يختر أحد: يُخطف من الأعلى، وتُهدى للأقل، ويُفتح الصندوق الأول
+      const by=teams.slice().sort((a,b)=>b.score-a.score);
+      idle=setTimeout(()=>doPick(steal?by[0]:s.k==="gift"?by[by.length-1]:list[0]),G.fastWheel?150:25000);
     };
     $("#wgo").onclick=()=>{if(G.wheelContinue)G.wheelContinue();};
     /* مقدّمة قبل الدوران: تُعرض العجلة ثابتة مع شرحها، ثم تدور بالزر أو تلقائياً */
@@ -12440,7 +12487,7 @@ function reveal(pi,ok,chosen,info){
     }
     else{
       if(G.sn&&G.sn.fail){const t=G.players[G.sn.by];badge(`🎯 ${t.name} أخطأ في السرقة  ${G.sn.loss?"−"+ar(G.sn.loss):"🛡️ بلا خصم"}`,"#FF6B57");}
-      if(ok&&info.risk)badge(p.name+" — نجا بلا خسارة",p.color);
+      if(ok&&info.risk)badge(`${p.name}  +${ar(SURV_GAIN)}  (جائزة النجاة)`,p.color);
       else if(ok&&info.pts!=null){
         badge(`${p.name}  +${ar(info.pts)}`+(info.mlab?`  (${info.mlab})`:""),p.color);
         if(G.spent)badge(`خُصم ${ar(G.spent)} للمساعدات`,"#D97A2B");
@@ -12449,6 +12496,7 @@ function reveal(pi,ok,chosen,info){
       }
       if(!ok&&G.steal)badge("ضاع الخطف مع الخطأ","#D97A2B");
       if(!ok&&info.risk&&G.lastWheel)badge("العجلة: "+G.lastWheel.full,"#FF6B57");
+      if(info.debt)badge(info.debt.slice(3),info.debt.startsWith("ok")?"#1FA173":"#FF6B57");
       if(info.saved)badge("🛡️ الحصانة منعت الخصم","#1FA173");
       if(!ok&&info.lostDbl)badge("خسارة المضاعفة −٥٠","#FF6B57");
       if(info.timeout&&p.slow)badge(p.name+": سؤاله التالي ×٠٫٩","#D97A2B");
@@ -12483,9 +12531,9 @@ async function nextRound(){
   const p=G.players[G.turn];
   refreshCatch();drawStrip();
   p.maxDef=Math.max(p.maxDef,lead()-p.score);
-  const isRisk=F("risk")&&rr%RISK_EVERY===0;
-  /* عجلة المكافآت: في الجولة ١٠ و٢٠ و… يديرها كل فريق قبل سؤاله */
-  if(F("bonus")&&rr%BONUS_EVERY===0&&p.bonusR!==rr){
+  const isRisk=isRiskRound(rr);
+  /* عجلة المكافآت: في جولاتها (بحسب الإعدادات) يديرها كل فريق قبل سؤاله */
+  if(isBonusRound(rr)&&p.bonusR!==rr){
     p.bonusR=rr;
     if(G.idx%G.n===0)await banner("🎁 جولة المكافآت","الجولة "+ar(rr)+": لكل فريق عجلة مكافآت قبل سؤاله","green",1900);
     await spinWheel("bonus",p);
@@ -12502,7 +12550,7 @@ async function nextRound(){
   if(!isRisk){G.locked=p.lockN>0;if(G.locked)p.lockN--;}
   if(isRisk){
     G.risk=true;drawStrip();await nextQ();
-    await banner("العَقَبة",p.name+" — الصحيحة ٠، والخطأ يدير عجلة العقوبة"+(immune(p)?" (محصّن 🛡️)":""),"red",2000);
+    await banner("العَقَبة",p.name+" — الصحيحة +"+ar(SURV_GAIN)+"، والخطأ يدير عجلة العقوبة"+(immune(p)?" (محصّن 🛡️)":""),"red",2000);
     show("s-q");renderQ();return startTurn();
   }
   /* المكافآت المؤجّلة تُستهلك في أول سؤال عادي */
@@ -12517,6 +12565,7 @@ async function nextRound(){
   if(G.xtime)fx.push("+"+ar(G.xtime)+" ثوانٍ");
   if(G.locked)fx.push("🔒 مساعداته مقفلة");
   if(G.short)fx.push("⏳ وقته أقصر ٥ ثوانٍ");
+  if(p.debt)fx.push("📌 إن أصاب سقط عنه خصم "+ar(p.debt));
   await banner(p.icon+" "+p.name,fx.length?fx.join(" · "):"دوره الآن",null,fx.length?1700:1200);
   show("s-q");renderQ();startTurn();
 }
@@ -12812,9 +12861,10 @@ function buildGuide(host){
     demo(d){d.innerHTML=`<div class="gd-out"></div><input class="gd-range" type="range" min="0" max="600" step="50" value="100" aria-label="كم تتأخّر عن المتصدّر"><div class="gd-dots"><span>⚡</span><span>⚡</span><span>⚡</span></div>`;
       const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const v=+r.value;out.innerHTML="أنت متأخّر <b>"+ar(v)+"</b> نقطة<br>"+(v>=CATCH_GAP?"⚡ تدور لك العجلة!":"لا تستحقها بعد (تحتاج "+ar(CATCH_GAP)+")");};
       r.oninput=draw;draw();}},
-   {i:"🎁",tab:"الجولات الخاصة",h:"جولة عادية أم خاصة؟",pts:["🚧 العقبة كل ٤ جولات: الصحيحة ٠ والخطأ عجلة عقوبة","🎁 المكافآت كل ١٠ جولات: عجلة لكل فريق"],
+   {i:"🎁",tab:"الجولات الخاصة",h:"جولة عادية أم خاصة؟",pts:[F("risk")?"🚧 العقبة كل "+ar(SET.riskEvery)+" جولات: الصحيحة +٥٠ والخطأ عجلة عقوبة":"🚧 العقبة ملغاة من الإعدادات",
+      F("bonus")?"🎁 المكافآت كل "+ar(SET.bonusEvery)+" جولات: عجلة لكل فريق":"🎁 المكافآت ملغاة من الإعدادات","📌 خصم معلّق؟ أصيبوا سؤالكم القادم فيسقط"],
     demo(d){d.innerHTML=`<div class="gd-out"></div><input class="gd-range" type="range" min="1" max="40" value="1" aria-label="رقم الجولة">`;
-      const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const n=+r.value,b=n%10===0,k=n%4===0;
+      const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const n=+r.value,b=isBonusRound(n),k=isRiskRound(n);
         out.innerHTML="الجولة <b>"+ar(n)+"</b><br>"+(b&&k?"🎁 مكافآت ثم 🚧 عقبة":b?"🎁 جولة المكافآت":k?"🚧 العقبة — لا مساعدات":"جولة عادية");};
       r.oninput=draw;draw();}},
    {i:"🎴",tab:"البطاقات",h:"بطاقتان من عجلة المكافآت",pts:["تبقى البطاقة عندكم وتستعملونها متى شئتم أثناء الأسئلة","زرّها في بطاقة فريقكم أسفل الشاشة، أو في جوالكم"],
@@ -13133,12 +13183,23 @@ function applyFeats(){
   if(G.running){drawStrip();markActive();renderAids();if(G.q&&$("#s-q").classList.contains("on"))showPoints();}
   syncFeats();
 }
+/* العقبة والمكافآت: كل كم جولة، أو ملغاة */
+function syncSpecial(){
+  [["risk","riskEvery"],["bonus","bonusEvery"]].forEach(([id,key])=>{
+    const box=$("#set-"+id),cur=F(id)?SET[key]:0;
+    box.innerHTML=[0,...EVERY].map(n=>`<button type="button" data-v="${n}"${n===cur?' class="on"':""}>${n?ar(n):"ملغاة"}</button>`).join("");
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.v;SET.feat[id]=n>0;if(n)SET[key]=n;applyFeats();S.tick();});
+  });
+  const li=k=>[1,2,3].map(i=>ar(SET[k]*i)).join(" ثم ");
+  $("#set-special").textContent=[F("risk")?"العقبة في الجولة "+li("riskEvery"):"بلا عقبة",F("bonus")?"المكافآت في الجولة "+li("bonusEvery"):"بلا مكافآت"].join(" · ");
+}
 function syncFeats(){
+  syncSpecial();
   const box=$("#dev-feats");
   box.innerHTML=FEATS.map(f=>`<button type="button" class="feat${F(f.id)?" on":""}" data-f="${f.id}"><span>${f.icon}</span>${f.name}<b>${F(f.id)?"تعمل":"مطفأة"}</b></button>`).join("");
   box.querySelectorAll(".feat").forEach(b=>b.onclick=()=>{const id=b.dataset.f;SET.feat[id]=!F(id);applyFeats();S.tick();});
   const off=FEATS.filter(f=>!F(f.id)).map(f=>f.name);
-  $("#lobby-feats").textContent=off.length?"🛠️ مطفأ من خيارات المطوّر: "+off.join("، "):"";
+  $("#lobby-feats").textContent=off.length?"مطفأ: "+off.join("، "):"";
 }
 $("#dev-simple").onclick=()=>{FEATS.forEach(f=>{if(f.id!=="sound")SET.feat[f.id]=false;});applyFeats();S.tick();};
 $("#dev-allon").onclick=()=>{FEATS.forEach(f=>SET.feat[f.id]=true);applyFeats();S.tick();};
@@ -13430,7 +13491,8 @@ function mpSnap(){
     const go=$("#wgo"),pk=$("#wpick");
     s.wh={t:tx("#wtitle"),who:tx("#wwho"),res:$("#wres").innerText,team:G.wheelTeam,
       go:go.style.visibility!=="hidden"&&G.wheelContinue?go.textContent.replace(/\s*⟵.*$/,""):"",
-      pick:pk.classList.contains("on")?[...pk.querySelectorAll(".wpb")].map(b=>+b.dataset.i):null};
+      pick:pk.classList.contains("on")?[...pk.querySelectorAll(".wpb")].map(b=>[+b.dataset.i,b.firstElementChild.textContent,b.lastChild.textContent,b.style.getPropertyValue("--pc")]):null,
+      pq:pk.classList.contains("on")?pk.querySelector(".wpq").textContent:""};
   }
   if(scr==="s-q"&&q){
     s.ph=G.phase;s.by=G.sn&&G.sn.stage==="steal"?G.sn.by:G.turn;s.sp=snOpen()?1:0;
@@ -13731,7 +13793,7 @@ function ctlBetView(){
 function ctlWheelView(){
   const s=MPC.s,w=s.wh,P=s.teams,me=ctlMine(w.team);
   let h=`<div class="cbig">🎡 ${esc(w.t)}</div><div class="cnote">${esc(w.who)}</div>`+(w.res?`<div class="cwres">${esc(w.res)}</div>`:"");
-  if(w.pick&&me)h+=`<div class="cjh">من تخطفون منه؟</div><div class="cgrid">`+w.pick.map(i=>`<button type="button" class="ctb" data-a="wpick" data-v="${i}" style="--pc:${P[i][1]}"><span>${P[i][2]}</span>${esc(P[i][0])}</button>`).join("")+`</div>`;
+  if(w.pick&&me)h+=`<div class="cjh">${esc(w.pq)}</div><div class="cgrid">`+w.pick.map(([i,ic,t,c])=>`<button type="button" class="ctb" data-a="wpick" data-v="${i}" style="--pc:${esc(c)}"><span>${esc(ic)}</span>${esc(t)}</button>`).join("")+`</div>`;
   if(w.go&&me)h+=cb("wgo",esc(w.go)+" ▶");
   return h;
 }
