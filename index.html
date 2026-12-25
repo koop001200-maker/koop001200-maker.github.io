@@ -733,7 +733,13 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
   #s-q #qtext{font-size:clamp(1.3rem,5.2vw,1.9rem)}
   #s-q .opts{gap:.5rem}
   #s-q .opt{min-height:3.3rem;padding:.5rem .9rem;font-size:clamp(1.1rem,4.6vw,1.6rem)}
-  #s-q .aids{margin-top:.5rem;gap:.4rem}
+  #s-q .aids{margin-top:.5rem;gap:.35rem}
+  #s-q .aid{padding:.4rem .5rem;gap:.3rem;font-size:.9rem}
+  #s-q .aid .ak{display:none}
+  #s-q .aid .an{font-size:.92rem}
+  #s-q .aid .ap{font-size:.72rem;padding:.05rem .3rem}
+  .pl .aidsmini{gap:.08rem}
+  .pl .aidsmini i{font-size:.7rem}
   #turnbar{order:3;flex:1 1 100%;font-size:1.05rem}
   .pl .pf{display:none}
   .pl .pno{display:none}
@@ -1048,6 +1054,7 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 .caids{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .caid{font:inherit;font-size:.95rem;font-weight:800;color:var(--bone);display:flex;flex-direction:column;align-items:center;gap:.1rem;
   padding:.5rem .4rem;border-radius:.8rem;border:.12rem solid var(--gold-dim);background:rgba(201,162,39,.07);cursor:pointer}
+.caid:last-child:nth-child(odd){grid-column:1/-1}
 .caid small{font-size:.75rem;font-weight:500;color:var(--bone-dim)}
 .caid:disabled{opacity:.35;cursor:default}
 .csn{font:inherit;font-size:1.25rem;font-weight:900;color:var(--bone);padding:.85rem;border-radius:1rem;cursor:pointer;
@@ -11209,12 +11216,13 @@ const OPTK=["١","٢","٣","٤"];
 const TEAM_NAMES=[0,1,2,3,4,5].map(i=>CONFIG.teamNames.map(t=>t[i]));
 /* المساعدات: كلّما قويت المساعدة زاد ما تقتطعه من نقاط السؤال */
 const AIDS=[
+  {id:"swap",  key:"٥",code:"Digit5",name:"بدّل السؤال",icon:"🔄",cost:50},
   {id:"freeze",key:"٦",code:"Digit6",name:"إيقاف الوقت",icon:"⏸️",cost:20},
   {id:"hint",  key:"٧",code:"Digit7",name:"تلميحة",     icon:"💡",cost:70},
   {id:"two",   key:"٨",code:"Digit8",name:"حذف إجابتين",icon:"✂️",cost:50},
   {id:"dbl",   key:"٩",code:"Digit9",name:"المضاعفة",   icon:"✖️",cost:0}
 ];
-const freshAids=()=>({freeze:false,hint:false,two:false,dbl:false,snatch:false});
+const freshAids=()=>({swap:false,freeze:false,hint:false,two:false,dbl:false,snatch:false});
 const TARGETS=[500,1000,1500];
 const CAPS={500:20,1000:35,1500:50};   // سقف أمان لعدد الجولات
 /* ==================== العجلات الثلاث ====================
@@ -11738,6 +11746,7 @@ function aidState(a){
     return {on:true,why:""};
   }
   if(G.dbl)                            return {on:false,why:"بعد المضاعفة"};
+  if(a.id==="swap")                    return (G.qAids||[]).length?{on:false,why:"قبل غيرها فقط"}:{on:true,why:""};
   if(a.id==="freeze")                  return G.noTimer?{on:false,why:"الوقت مفتوح"}:G.frozen?{on:false,why:"الوقت موقوف"}:{on:true,why:""};
   if(a.id==="hint"){
     if(!q.k)                           return {on:false,why:"لا تلميحة"};
@@ -11814,6 +11823,15 @@ async function useAid(id){
   const p=G.players[G.turn];
   p.aids[id]=true;G.aidCount[id]=(G.aidCount[id]||0)+1;p.aidsUsed++;(G.qAids=G.qAids||[]).push(id);
   const refresh=()=>{showPoints();drawStrip();markActive();renderAids();};
+  if(id==="swap"){                             // سؤال آخر للفريق نفسه، ويبقى الخصم على السؤال الجديد
+    const snap=G.aidSnap;
+    stopTimer();G.phase="idle";G.busy=true;
+    G.spent+=a.cost;G.hinted=false;G.killed=[];S.aid();
+    await nextQ();
+    renderQ();startTurn();G.aidSnap=snap;      // ليعود الرصيد كاملاً لو بدّله المقدّم من الإعدادات
+    toast(`${a.icon} سؤال جديد<small>−${ar(a.cost)} · قيمته الآن ${ar(BASE-a.cost)}</small>`,1100);
+    return;
+  }
   if(id==="freeze"){
     G.spent+=a.cost;G.frozen=true;pauseTimer();
     $("#timer").classList.add("frozen");$("#tnum").textContent="⏸";S.freeze();refresh();
@@ -12661,7 +12679,7 @@ function buildGuide(host){
       const els=[...d.querySelectorAll(".gd-step")],draw=()=>els.forEach((e,i)=>e.classList.toggle("on",i===k));
       d.querySelector("button").onclick=()=>{k=(k+1)%4;draw();};draw();}},
    {i:"🆘",tab:"المساعدات",h:"مساعدات تُنقص النقاط",pts:["لكل فريق مساعدة من كل نوع","تتجدّد كل خمس جولات","المضاعِفات لا تجتمع: يُحتسب أعلاها"],
-    demo(d){const A=[["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
+    demo(d){const A=[["🔄","بدّل السؤال","سؤال آخر بدله (قبل أي مساعدة أخرى) · −٥٠ ← تربح ٥٠"],["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
       d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]} ${a[1]}</button>`).join("")}</div><div class="gd-out">اضغط على مساعدة</div>`;
       d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][2];};}},
    {i:"🕵️",tab:"السرقة",h:"اسرق سؤال غيرك",pts:["السؤال محميّ 🛡️ أول ٣ ثوانٍ بعد عرض الإجابات","ثم زرّ 🎯 عند اسم فريقك — قبل أن يجيب صاحب الدور","بعد السرقة: لا مساعدات"],
@@ -12681,7 +12699,7 @@ function buildGuide(host){
         out.innerHTML="الجولة <b>"+ar(n)+"</b><br>"+(b&&k?"🎁 مكافآت ثم 🚧 عقبة":b?"🎁 جولة المكافآت":k?"🚧 العقبة — لا مساعدات":"جولة عادية");};
       r.oninput=draw;draw();}},
    {i:"⌨️",tab:"المفاتيح",h:"اختصارات لوحة المفاتيح",pts:[],
-    demo(d){const K=[["١–٤","الإجابة"],["٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"],["مسافة","اعرض / التالي / متابعة"]];
+    demo(d){const K=[["١–٤","الإجابة"],["٥ ٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"],["مسافة","اعرض / التالي / متابعة"]];
       d.innerHTML=`<div class="gd-keys">${K.map(k=>`<div class="gd-key"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>`;d.style.border="0";d.style.background="none";}},
    {i:"📱",tab:"الجوالات",h:"العبوا بجوالاتكم",pts:["١ امسحوا الباركود (في شاشة السباق)","٢ اختاروا فريقكم أو اسمكم","٣ في دوركم: السؤال والمساعدات على جوالكم","🎯 في دور غيركم: السرقة · ورهان الختام سرّيّ"],demo:null}
   ];
