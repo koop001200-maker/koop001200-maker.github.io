@@ -772,6 +772,15 @@ html[data-theme="light"] .fold{background:rgba(255,255,255,.6)}
 .cch.on{background:rgba(201,162,39,.2);color:var(--gold-lit);border-color:var(--gold)}
 /* أرقام المفاتيح مخفية */
 body.nokeys .kh,body.nokeys .aid .ak{display:none}
+/* 🎴 بطاقتا الحصانة والتمرير */
+.plcards{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+.cdb,.cdon{font-family:inherit;font-size:.85rem;font-weight:900;line-height:1.3;padding:.22rem .55rem;border-radius:.8rem;white-space:nowrap}
+.cdb{cursor:pointer;color:#fff;border:.1rem solid #9FE8CB;background:linear-gradient(180deg,#1C8A64,#0E5A40)}
+.cdb.ps{border-color:#FFD3A8;background:linear-gradient(180deg,#C4702B,#8A4312)}
+.cdb.dimd{opacity:.5}
+.cdon{color:#0E5A40;background:#BFF0DB;border:.1rem solid #1FA173}
+.pl.imm{outline:.16rem solid #1FA173;outline-offset:.08rem}
+@media (max-aspect-ratio:1/1){.cdb,.cdon{font-size:.72rem;padding:.25rem .4rem}}
 /* زرّ 🎯 عند اسم الفريق */
 .snx{flex:0 0 auto;margin-inline-start:auto;font-size:1rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;font-family:inherit;color:#fff;font-weight:900;
   border:.12rem dashed var(--pc);background:rgba(255,255,255,.05);transition:.15s}
@@ -1061,6 +1070,12 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
   border:.16rem dashed var(--pc,var(--gold));background:color-mix(in srgb,var(--pc,var(--gold)) 16%,transparent);animation:snpulse 1.6s ease-in-out infinite}
 .csn small{display:block;font-size:.78rem;font-weight:500;color:var(--bone-dim)}
 .cgrid{display:flex;flex-direction:column;gap:.5rem}
+.ccds{display:flex;gap:.5rem}
+.ccd{flex:1;font:inherit;font-size:1.05rem;font-weight:900;color:#fff;padding:.6rem .5rem;border-radius:.9rem;cursor:pointer;border:.12rem solid #9FE8CB;background:linear-gradient(180deg,#1C8A64,#0E5A40)}
+.ccd.pass{border-color:#FFD3A8;background:linear-gradient(180deg,#C4702B,#8A4312)}
+.ccd small{display:block;font-size:.74rem;font-weight:600;opacity:.92}
+.ccd:disabled{opacity:.5;cursor:default}
+.ccon{text-align:center;font-weight:900;color:#0E5A40;background:#BFF0DB;border:.1rem solid #1FA173;border-radius:.9rem;padding:.45rem}
 .ctb{font:inherit;font-size:1.1rem;font-weight:800;color:var(--bone);display:flex;align-items:center;gap:.6rem;padding:.75rem .9rem;border-radius:.9rem;
   border:.14rem solid var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);cursor:pointer;text-align:right}
 .ctb small{margin-inline-start:auto;font-size:.8rem;color:var(--bone-dim)}
@@ -1512,7 +1527,7 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
 <div id="ctl"><div class="ctop" id="ctl-top"></div><div class="cmain" id="ctl-main"></div><div class="cbn" id="ctl-bn"></div></div>
 <div id="snpick" role="dialog" aria-modal="true" aria-label="السرقة">
   <div class="snbox">
-    <h3>🎯 من يسرق السؤال؟</h3>
+    <h3 id="sn-t">🎯 من يسرق السؤال؟</h3>
     <p class="sns" id="sn-note"></p>
     <div id="sn-teams" style="display:flex;flex-direction:column;gap:.5rem;align-items:center"></div>
     <button class="btn ghost small" id="sn-x" type="button">إلغاء ⟵ Esc</button>
@@ -11205,6 +11220,7 @@ const BONUS_EVERY=10;      // عجلة المكافآت لكل فريق كل ١�
 const EASY_PLUS=5;         // ثوانٍ إضافية في التحدّي الفردي السهل
 const SN_GAIN=50,SN_LOSS=50;   // 🎯 السرقة: صح +٥٠ للسارق، وخطأ −٥٠
 const SN_GUARD=3;          // حماية السؤال من السرقة بعد عرض الإجابات (ثوانٍ)
+const PASS_PTS=50;         // ↪️ تمرير السؤال: صح +٥٠ لمن مُرّر إليه، وخطأ ينقل ٥٠ منه إلى من مرّره
 const SN_TIME=10;          // وقت السارق (ثوانٍ، ويُضاف إليه وقت المطوّر)
 const SN_OWNER_MIN=10;     // إن أخطأ السارق عاد السؤال لصاحبه بما بقي من وقته، ولا يقلّ عن هذا
 const GAME_NAME=CONFIG.name;
@@ -11250,13 +11266,14 @@ const WHEELS={
   ]},
   bonus:{title:"عجلة المكافآت",cls:"bonus",segs:[
     {lab:"+٥٠",           full:"٥٠ نقطة هديّة",                       k:"add",   v:50, w:10,col:"#1F6F55"},
-    {lab:"حصانة|العقبة",   full:"حصانة: عجلة العقبة القادمة تُعفى منها", k:"shield",v:0,  w:15,col:"#34506E"},
-    {lab:"خطف ١٠٠|تختاره", full:"اخطف ١٠٠ نقطة من فريق تختاره",        k:"stealPick",v:100,w:18,col:"#7A2E24"},
-    {lab:"×٢|القادم",      full:"سؤالك القادم ×٢ بلا مخاطرة",           k:"mul",   v:2,  w:16,col:"#0E7A52"},
+    {lab:"🛡️ حصانة|لجولة", full:"بطاقة حصانة لجولة كاملة",                k:"immCard",v:0, w:14,col:"#34506E"},
+    {lab:"خطف ١٠٠|تختاره", full:"اخطف ١٠٠ نقطة من فريق تختاره",        k:"stealPick",v:100,w:16,col:"#7A2E24"},
+    {lab:"×٢|القادم",      full:"سؤالك القادم ×٢ بلا مخاطرة",           k:"mul",   v:2,  w:14,col:"#0E7A52"},
     {lab:"+١٠٠",          full:"١٠٠ نقطة هديّة",                      k:"add",   v:100,w:6, col:"#8A6C10"},
-    {lab:"تلميحة|مجانية",  full:"تلميحة مجانية في سؤالك القادم",         k:"hint",  v:0,  w:17,col:"#2B4E7A"},
+    {lab:"تلميحة|مجانية",  full:"تلميحة مجانية في سؤالك القادم",         k:"hint",  v:0,  w:12,col:"#2B4E7A"},
+    {lab:"↪️ تمرير|السؤال", full:"بطاقة تمرير السؤال لمنافس",              k:"passCard",v:0,w:14,col:"#A2541B"},
     {lab:"+١٥٠",          full:"١٥٠ نقطة هديّة!",                     k:"add",   v:150,w:2, col:"#B8860B"},
-    {lab:"+١٠|ثوانٍ",      full:"١٠ ثوانٍ إضافية في سؤالك القادم",      k:"time",  v:10, w:16,col:"#5B3A7A"}
+    {lab:"+١٠|ثوانٍ",      full:"١٠ ثوانٍ إضافية في سؤالك القادم",      k:"time",  v:10, w:12,col:"#5B3A7A"}
   ]}
 };
 Object.values(WHEELS).forEach(W=>W.tot=W.segs.reduce((s,x)=>s+x.w,0));
@@ -11398,7 +11415,7 @@ const G={players:[],n:4,target:SET.target,cap:35,idx:0,turn:0,q:null,reached:fal
 function freshStats(){return {score:0,streak:0,best:0,right:0,wrong:0,timeouts:0,saved:0,survived:0,fell:0,
   aids:freshAids(),slow:false,half:false,catchOn:false,catchUsed:0,catchSpins:0,fastest:null,slowest:null,aidsUsed:0,
   ansTime:0,ansN:0,maxDef:0,bigGain:0,catStat:{},out:false,snN:0,snOk:0,
-  nxMul:1,nxHint:false,nxTime:0,nxSteal:false,shield:false,lockN:0,shortN:0,bonusR:-1,spins:0};}
+  nxMul:1,nxHint:false,nxTime:0,nxSteal:false,immN:0,passN:0,immTo:0,lockN:0,shortN:0,bonusR:-1,spins:0};}
 function newPlayer(i,name,color,icon){return Object.assign({i,name,color,icon,ni:0},freshStats());}
 
 const curScr=()=>$$(".screen").find(s=>s.classList.contains("on"))?.id;
@@ -11585,11 +11602,20 @@ function refreshCatch(){G.players.forEach(p=>p.catchOn=isCatch(p));}
 /* الشريط السفلي: الفرق ومساعداتها وحالاتها — بلا نقاط (النقاط تظهر في لوحة الجولة أو عند الفائز) */
 /* اسم الفريق في الشريط: كلمة «فريق» تُخفى في الشاشة الضيّقة ليبقى الاسم كاملاً */
 function stripName(n){const m=/^(فريق|لاعب)\s+(.+)$/.exec(n);return m?`<span class="pf">${esc(m[1])} </span>${esc(m[2])}`:esc(n);}
+/* سطر البطاقات: يظهر فقط لمن عنده بطاقة أو حصانته تعمل */
+function cardRow(p){
+  if(G.tb||G.fin)return "";
+  const h=[],x=n=>n>1?" ×"+ar(n):"";
+  if(immune(p))h.push('<span class="cdon">🛡️ محصّن</span>');
+  else if(p.immN)h.push(`<button type="button" class="cdb" data-c="imm" data-i="${p.i}" title="حصانة لجولة كاملة">🛡️ حصانة${x(p.immN)}</button>`);
+  if(p.passN)h.push(`<button type="button" class="cdb ps${p.i===G.turn&&!G.risk?"":" dimd"}" data-c="pass" data-i="${p.i}" title="تمرير السؤال لمنافس">↪️ تمرير${x(p.passN)}</button>`);
+  return h.length?`<div class="plcards">${h.join("")}</div>`:"";
+}
 function drawStrip(){
   const st=$("#strip");st.innerHTML="";
   if(G.solo){st.style.display="none";return;}
   G.players.forEach(p=>{
-    const d=document.createElement("div");d.className="pl"+(p.out?" out":"");d.id="pl"+p.i;
+    const d=document.createElement("div");d.className="pl"+(p.out?" out":"")+(immune(p)?" imm":"");d.id="pl"+p.i;
     d.style.setProperty("--pc",p.color);
     const b=[];
     if(p.catchOn)b.push('<span class="bdg cu" title="العزيمة — بقي له '+ar(CATCH_MAX-p.catchSpins)+'">⚡</span>');
@@ -11597,16 +11623,16 @@ function drawStrip(){
     if(p.nxMul>1)b.push(`<span class="bdg cu" title="مضاعف قادم">×${ar(p.nxMul)}</span>`);
     if(p.nxHint)b.push('<span class="bdg cu" title="تلميحة مجانية">💡</span>');
     if(p.nxTime)b.push(`<span class="bdg cu" title="وقت إضافي">+${ar(p.nxTime)}ث</span>`);
-    if(p.shield)b.push('<span class="bdg cu" title="حصانة العقبة">🛡️</span>');
     if(p.lockN>0||(G.locked&&G.turn===p.i&&G.running))b.push('<span class="bdg slow" title="المساعدات مقفلة">🔒</span>');
     if(p.shortN>0)b.push('<span class="bdg slow" title="وقت أقصر">⏳−٥</span>');
     if(p.slow)b.push('<span class="bdg slow" title="انتهى وقته في السؤال السابق">⏱×٠٫٩</span>');
     if(p.half)b.push('<span class="bdg half" title="سؤاله التالي بالنصف">½</span>');
     d.innerHTML=`<div class="pltop"><span class="ava">${p.icon}</span><span class="pno">${ar(p.i+1)}</span><span class="psp"></span>${mpBadge(p.i)}${F("aids")&&F("snatch")&&G.players.length>1?`<button type="button" class="snx" data-i="${p.i}" title="سرقة السؤال: صح +${ar(SN_GAIN)} · خطأ −${ar(SN_LOSS)}" aria-label="سرقة ${esc(p.name)}">🎯<span class="sl">اسرق</span></button>`:""}</div>`
       +`<div class="nm pn" title="${esc(p.name)}">${stripName(p.name)}</div>`
-      +`<div class="plbot">${b.join("")}${F("aids")?`<span class="aidsmini">${AIDS.map(a=>`<i class="${p.aids[a.id]?"off":""}" title="${a.name}">${a.icon}</i>`).join("")}${F("snatch")&&G.players.length>1?`<i class="${p.aids.snatch?"off":""}" title="السرقة">🎯</i>`:""}</span>`:""}</div>`;
+      +`<div class="plbot">${b.join("")}${F("aids")?`<span class="aidsmini">${AIDS.map(a=>`<i class="${p.aids[a.id]?"off":""}" title="${a.name}">${a.icon}</i>`).join("")}${F("snatch")&&G.players.length>1?`<i class="${p.aids.snatch?"off":""}" title="السرقة">🎯</i>`:""}</span>`:""}</div>`+cardRow(p);
     st.appendChild(d);
   });
+  $$("#strip .cdb").forEach(b=>b.onclick=e=>{e.stopPropagation();openCard(b.dataset.c,G.players[+b.dataset.i]);});
   $$("#strip .snx").forEach(b=>b.onclick=e=>{e.stopPropagation();snatchBy(G.players[+b.dataset.i]);});
   syncSnBtns();
 }
@@ -11758,7 +11784,7 @@ function aidState(a){
 }
 function renderAids(){
   const box=$("#aids");box.innerHTML="";
-  if(!G.q||G.phase==="reading"||G.solo||G.tb||G.fin||G.risk||!F("aids")){box.style.display="none";return;}
+  if(!G.q||G.phase==="reading"||G.solo||G.tb||G.fin||G.risk||(G.sn&&G.sn.pass)||!F("aids")){box.style.display="none";syncSnBtns();return;}
   box.style.display="";
   AIDS.forEach(a=>{
     const st=aidState(a);
@@ -11812,6 +11838,7 @@ function showPoints(){
   if(G.tb){el.textContent="من أخطأ خرج";return;}
   if(G.fin){el.textContent="🎲 رهان الختام · الرهان سرّي";return;}
   if(G.risk){el.textContent="العَقَبة · ٠ أو عجلة الحظ";return;}
+  if(G.sn&&G.sn.pass){el.textContent="↪️ سؤال ممرَّر · صح +"+ar(PASS_PTS)+" · خطأ −"+ar(PASS_PTS);return;}
   if(G.sn&&G.sn.stage==="steal"){el.textContent="🎯 سرقة · صح +"+ar(SN_GAIN)+" · خطأ −"+ar(SN_LOSS);return;}
   const p=G.players[G.turn],P=potential(p);
   const pts=Math.round(P.base*P.mul*P.f);
@@ -11952,8 +11979,8 @@ function elapsedNow(){
 /* سقوط في العقبة: الحصانة تُعفي من العجلة مرة واحدة */
 async function riskFall(p){
   p.fell++;
-  if(p.shield){
-    p.shield=false;drawStrip();S.aid();
+  if(immune(p)){
+    S.aid();
     G.lastWheel={full:"🛡️ الحصانة أعفته من العجلة"};G.wheelLog.push({name:p.name,lab:"الحصانة",loss:0,w:"risk"});
     await banner("🛡️ الحصانة",p.name+" محميّ — لا تدور عليه عجلة العقبة هذه المرّة","green",2000);
     return;
@@ -11968,8 +11995,8 @@ function onTimeout(){
   if(G.solo)return reveal(G.turn,false,null,{timeout:true});
   if(G.tb){G.tb.res[p.i]=false;return reveal(G.turn,false,null,{timeout:true});}
   if(G.fin){G.fin.res[p.i]=false;return reveal(G.turn,false,null,{timeout:true});}
-  if(G.dbl&&!G.risk)award(p,-DBL_LOSS);
-  p.half=false;p.slow=F("slow");drawStrip();       // سؤاله التالي ×٠٫٩
+  if(G.dbl&&!G.risk&&!immune(p))award(p,-DBL_LOSS);
+  p.half=false;p.slow=F("slow")&&!immune(p);drawStrip();       // سؤاله التالي ×٠٫٩
   if(G.risk)return riskFall(p).then(()=>reveal(G.turn,false,null,{timeout:true,risk:true}));
   reveal(G.turn,false,null,{timeout:true});
 }
@@ -12029,17 +12056,17 @@ function resolveSingle(pi,ok,chosen){
     award(p,F.pts);
     let stolen=null;
     if(G.steal){                                   // «خطف ١٠٠» من عجلة العزيمة
-      const top=[...G.players].filter(x=>x!==p).sort((a,b)=>b.score-a.score)[0];
+      const top=[...G.players].filter(x=>x!==p&&!immune(x)).sort((a,b)=>b.score-a.score)[0];
       if(top&&top.score>0){const amt=Math.min(100,top.score);award(top,-amt);award(p,amt);stolen={from:top.name,amt};}
     }
     reveal(pi,true,chosen,{pts:F.pts,mlab:F.mlab,flab:F.flab,stolen});
   }else{
     p.streak=0;p.wrong++;S.wrong();
-    const lostDbl=G.dbl;
-    if(G.dbl)award(p,-DBL_LOSS);
+    const lostDbl=G.dbl&&!immune(p),saved=G.dbl&&!lostDbl;
+    if(lostDbl)award(p,-DBL_LOSS);
     p.slow=false;p.half=false;drawStrip();
     markWrong(chosen);flash(p,false);
-    reveal(pi,false,chosen,{lostDbl});
+    reveal(pi,false,chosen,{lostDbl,saved});
   }
 }
 
@@ -12055,23 +12082,25 @@ function snatchState(){
   if(G.risk)return {show:false};
   if(G.sn)return {show:true,on:false,why:G.sn.stage==="steal"?"جارية":"انتهت"};
   if(G.phase!=="answer")return {show:true,on:false,why:""};
+  if(immune(G.players[G.turn]))return {show:true,on:false,why:"محصّن"};
   if((G.qAids||[]).length||G.hinted)return {show:true,on:false,why:"بعد مساعدة صاحب السؤال"};
   if(!snRivals().length)return {show:true,on:false,why:"استُخدمت"};
   if(G.snGuard>0)return {show:true,on:false,why:"محمي",guard:G.snGuard};
   return {show:true,on:true,why:""};
 }
 const snOpen=()=>$("#snpick").classList.contains("on");
-let SN_LIST=[];
+let SN_LIST=[],SN_PICK=null;
+const snButtons=()=>SN_LIST.map((t,k)=>`<button type="button" class="snb" data-k="${k}" style="--pc:${t.color}"><span class="k">${ar(t.i+1)}</span><span>${t.icon}</span>${esc(t.name)}</button>`).join("");
 function openSnatch(){
   const ss=snatchState();if(!ss.show||!ss.on){S.nope();return;}
   G.snWas=pauseTimer();
   G.snLeft=G.noTimer?null:(tPaused?tLeft:null);
   const o=G.players[G.turn];
-  SN_LIST=snRivals();
+  SN_LIST=snRivals();SN_PICK=pickSnatch;$("#sn-t").textContent="🎯 من يسرق السؤال؟";
   $("#sn-note").innerHTML=`تسرقون سؤال <b style="color:${o.color}">${esc(o.name)}</b> قبل أن يجيب<br>`
     +`صح: <b>+${ar(SN_GAIN)}</b> لكم و<b>٠</b> له · خطأ: <b>−${ar(SN_LOSS)}</b> ويعود السؤال إليه بنقاطه كاملة`
     +(G.noTimer?"":`<br>وقتكم <b>${ar(SN_TIME+devExtra())}</b> ثانية · بلا مساعدات`);
-  $("#sn-teams").innerHTML=SN_LIST.map((t,k)=>`<button type="button" class="snb" data-k="${k}" style="--pc:${t.color}"><span class="k">${ar(t.i+1)}</span><span>${t.icon}</span>${esc(t.name)}</button>`).join("");
+  $("#sn-teams").innerHTML=snButtons();
   $$("#sn-teams .snb").forEach(b=>b.onclick=()=>pickSnatch(SN_LIST[+b.dataset.k]));
   $("#snpick").classList.add("on");S.tick();
 }
@@ -12101,32 +12130,39 @@ function snatchAnswer(j){
   els.forEach((el,k)=>{if(k!==j)el.classList.add("dim");});
   els[j].classList.add("picked");
   const pb=$("#pickbg");pb.textContent=G.q.o[G.map[j]];pb.style.color=t.color+"2E";pb.className="pickbg on";
-  setTurnbar(`🎯 <b style="color:${t.color}">${esc(t.name)}</b> اختار: <b>${esc(G.q.o[G.map[j]])}</b>`);
+  setTurnbar(`${G.sn.pass?"↪️":"🎯"} <b style="color:${t.color}">${esc(t.name)}</b> اختار: <b>${esc(G.q.o[G.map[j]])}</b>`);
   const ok=G.map[j]===G.q.a;
   setTimeout(()=>ok?snatchWin(j):snatchFail(j),1100);
 }
 function snatchWin(j){
+  if(G.sn.pass)return passEnd(j,true);
   const t=G.players[G.sn.by],o=G.players[G.turn];
   G.sn.stage="done";G.phase="done";t.snOk++;
   S.correct();award(t,SN_GAIN);
-  /* ما كسبه صاحب السؤال من العجلة لهذا السؤال يعود إليه في سؤاله القادم */
+  const kept=keepBonus(o);
+  drawStrip();
+  reveal(G.turn,true,j,{sn:{by:t,ok:true,kept}});
+}
+/* ما كسبه صاحب السؤال من العجلة لهذا السؤال يعود إليه في سؤاله القادم */
+function keepBonus(o){
   const kept=[];
   if(G.cmul>1){o.nxMul=Math.max(o.nxMul,G.cmul);o.nxMulSrc=G.cmulSrc;kept.push("×"+ar(G.cmul));}
   if(G.steal){o.nxSteal=true;kept.push("خطف ١٠٠");}
   if(G.xtime){o.nxTime=Math.max(o.nxTime,G.xtime);kept.push("+"+ar(G.xtime)+" ثوانٍ");}
-  drawStrip();
-  reveal(G.turn,true,j,{sn:{by:t,ok:true,kept:kept.join(" · ")}});
+  return kept.join(" · ");
 }
 async function snatchFail(j){
+  if(G.sn.pass)return passEnd(j,false);
   const t=G.players[G.sn.by],o=G.players[G.turn];
   G.sn.stage="owner";G.sn.fail=true;
-  S.wrong();award(t,-SN_LOSS);
+  const loss=G.sn.loss=immune(t)?0:SN_LOSS;       // المحصّن لا يُخصم منه
+  S.wrong();if(loss)award(t,-loss);
   const els=$$("#opts .opt");
   els.forEach(el=>el.classList.remove("dim","picked"));
   $("#pickbg").className="pickbg";
   if(j!=null&&els[j]){els[j].classList.add("killed");els[j].disabled=true;if(!G.killed.includes(j))G.killed.push(j);}
   G.phase="snwait";
-  await banner("🎯 أخطأ "+t.name,"−"+ar(SN_LOSS)+" · يعود السؤال إلى "+o.name+" بنقاطه كاملة","green",1600);
+  await banner("🎯 أخطأ "+t.name,(loss?"−"+ar(loss):"🛡️ محصّن فلا يُخصم منه")+" · يعود السؤال إلى "+o.name+" بنقاطه كاملة","green",1600);
   G.phase="answer";G.qStart=performance.now();G.tAns=null;
   setTurnbar(turnText(false)+` · <span style="color:var(--gold-lit)">عاد إليك بعد السرقة</span>`);
   markActive();renderAids();showPoints();
@@ -12138,6 +12174,80 @@ function snatchTimeout(){
   if(G.phase!=="answer"||!G.sn||G.sn.stage!=="steal")return;
   stopTimer();G.phase="locked";
   snatchFail(null);
+}
+
+/* ==================== 🎴 بطاقتا المكافآت ====================
+   تُكسبان من عجلة المكافآت، وتبقيان عند الفريق حتى يستعملهما في أي سؤال يختاره.
+   🛡️ حصانة لجولة: من لحظة تفعيلها حتى يمرّ دور كل فريق مرة: لا خصم، ولا سرقة لسؤاله، ولا خطف منه، ولا عجلة عقوبة، ولا يُمرَّر إليه سؤال.
+   ↪️ تمرير السؤال: في دور صاحبها قبل أن يجيب أو يستعين: يختار منافساً يجيب مكانه. */
+const immune=p=>!!p&&!G.solo&&!G.tb&&!G.fin&&p.immTo>G.idx;
+const cardsOn=()=>G.running&&!G.solo&&!G.tb&&!G.fin&&!!G.q&&curScr()==="s-q"&&(G.phase==="reading"||G.phase==="answer");
+/* سبب المنع، أو نصّ فارغ إن كانت البطاقة متاحة الآن */
+function immWhy(p){
+  if(!p.immN)return "لا بطاقة حصانة";
+  if(!cardsOn()||(G.sn&&G.sn.stage==="steal"))return "انتظروا لحظة";
+  return immune(p)?"الحصانة تعمل الآن":"";
+}
+const passTo=p=>G.players.filter(t=>t!==p&&!t.out&&!immune(t));
+function passWhy(p){
+  if(!p.passN)return "لا بطاقة تمرير";
+  if(p.i!==G.turn)return "التمرير في دوركم فقط";
+  if(!cardsOn())return "انتظروا لحظة";
+  if(G.risk)return "لا تمرير في العقبة";
+  if(G.sn)return "لا تمرير بعد السرقة";
+  if((G.qAids||[]).length)return "التمرير قبل المساعدات فقط";
+  return passTo(p).length?"":"كل المنافسين محصّنون";
+}
+function openCard(kind,p){
+  const why=kind==="imm"?immWhy(p):passWhy(p);
+  if(snOpen()||why){S.nope();if(why)toast(esc(why),1100);return;}
+  G.snWas=pauseTimer();
+  if(kind==="imm"){
+    $("#sn-t").textContent="🛡️ تفعيل الحصانة؟";
+    $("#sn-note").innerHTML=`<b style="color:${p.color}">${esc(p.name)}</b>: جولة كاملة تبدأ الآن<br>لا خصم · لا سرقة · لا خطف · لا عجلة عقوبة`;
+    SN_LIST=[p];SN_PICK=()=>useImm(p);
+    $("#sn-teams").innerHTML=`<button type="button" class="snb" data-k="0" style="--pc:${p.color}"><span>🛡️</span>فعّلوها الآن</button>`;
+  }else{
+    $("#sn-t").textContent="↪️ لمن تمرّرون السؤال؟";
+    $("#sn-note").innerHTML=`إن أصاب: <b>+${ar(PASS_PTS)}</b> له<br>إن أخطأ: تنتقل <b>${ar(PASS_PTS)}</b> منه إلى <b style="color:${p.color}">${esc(p.name)}</b>`;
+    SN_LIST=passTo(p);SN_PICK=t=>usePass(p,t);
+    $("#sn-teams").innerHTML=snButtons();
+  }
+  $$("#sn-teams .snb").forEach(b=>b.onclick=()=>SN_PICK(SN_LIST[+b.dataset.k]));
+  $("#snpick").classList.add("on");S.tick();
+}
+async function useImm(p){
+  closeSnatch();
+  if(immWhy(p)){S.nope();return;}
+  p.immN--;p.immTo=G.idx+G.n;
+  drawStrip();markActive();S.aid();
+  await holdTimer(()=>banner("🛡️ حصانة!",p.name+" محصّن جولة كاملة","green",1500));
+}
+async function usePass(p,t){
+  if(passWhy(p)||!passTo(p).includes(t)){closeSnatch();S.nope();return;}
+  $("#snpick").classList.remove("on");G.snWas=false;
+  p.passN--;
+  if(G.phase==="reading"){                       // لم تُعرض الإجابات بعد: تُعرض الآن للفريق الآخر
+    if(G.freeHint){p.nxHint=true;G.freeHint=false;}
+    showOpts();
+  }
+  stopTimer();G.phase="snwait";
+  G.sn={by:t.i,stage:"steal",pass:true,left:null,fail:false,kept:keepBonus(p)};
+  G.cmul=1;G.cmulSrc="";G.steal=false;G.xtime=0;G.short=false;
+  drawStrip();renderAids();showPoints();markActive();S.aid();
+  setTurnbar(`↪️ <b style="color:${p.color}">${esc(p.name)}</b> مرّر سؤاله إلى <b style="color:${t.color}">${t.icon} ${esc(t.name)}</b>`);
+  await banner("↪️ تمرير!",p.name+" يمرّر السؤال إلى "+t.name,"red",1700);
+  G.phase="answer";G.qStart=performance.now();
+  renderAids();
+  if(G.noTimer){stopTimer();$("#tnum").textContent="∞";}
+  else{$("#timer").classList.remove("frozen","inf");startTimer(qTime(G.q),snatchTimeout);}
+}
+function passEnd(j,ok){
+  const t=G.players[G.sn.by],o=G.players[G.turn];
+  G.sn.stage="done";G.phase="done";
+  if(ok){S.correct();award(t,PASS_PTS);}
+  else{S.wrong();markWrong(j);award(t,-PASS_PTS);award(o,PASS_PTS);}
+  reveal(G.turn,ok,j,{pass:{by:t,kept:G.sn.kept},timeout:j==null});
 }
 
 /* ==================== العجلات: العقبة · العزيمة · المكافآت ==================== */
@@ -12177,10 +12287,10 @@ function drawWheel(W,ang,hi,glow){
   c.fillStyle="#0A1620";c.font="900 26px Tajawal, sans-serif";c.textAlign="center";c.textBaseline="middle";
   c.fillText(W.cls==="risk"?"⚠":W.cls==="catch"?"⚡":"★",S2/2,S2/2+1);
 }
-/* شرائح العجلة المتاحة: تُحذف ما يتعلّق بميزة مطفأة (المساعدات أو العقبة) */
+/* شرائح العجلة المتاحة: تُحذف ما يتعلّق بميزة مطفأة (المساعدات) */
 function activeWheel(kind){
-  const B=WHEELS[kind],aidK=["lockMe","renew","lockLead"],riskK=["shield"];
-  const segs=B.segs.filter(s=>!(aidK.includes(s.k)&&!F("aids"))&&!(riskK.includes(s.k)&&!F("risk")));
+  const B=WHEELS[kind],aidK=["lockMe","renew","lockLead"];
+  const segs=B.segs.filter(s=>!(aidK.includes(s.k)&&!F("aids")));
   return {title:B.title,cls:B.cls,segs,tot:segs.reduce((a,x)=>a+x.w,0)};
 }
 function wheelPick(W){let r=Math.random()*W.tot;for(const s of W.segs){if((r-=s.w)<0)return s;}return W.segs[0];}
@@ -12200,10 +12310,11 @@ function applyWheel(kind,p,s){
     case "steal":p.nxSteal=true;return {};
     case "stealPick":return {pick:true};
     case "renew":p.aids=freshAids();p.lockN=0;return {};
-    case "shield":p.shield=true;return {};
+    case "immCard":p.immN++;return {note:"محفوظة عندكم: اضغطوا 🛡️ في بطاقة فريقكم في أي سؤال تختارونه"};
+    case "passCard":p.passN++;return {note:"محفوظة عندكم: اضغطوا ↪️ في بطاقة فريقكم حين يكون الدور لكم"};
     case "add":award(p,s.v);return {gain:s.v};
-    case "lockLead":{const t=topTeams().filter(x=>x!==p);t.forEach(x=>x.lockN=Math.max(x.lockN,s.v));return {note:t.map(x=>x.name).join(" و ")};}
-    case "shortLead":{const t=topTeams().filter(x=>x!==p);t.forEach(x=>x.shortN=Math.max(x.shortN,2));return {note:t.map(x=>x.name).join(" و ")};}
+    case "lockLead":{const t=topTeams().filter(x=>x!==p&&!immune(x));t.forEach(x=>x.lockN=Math.max(x.lockN,s.v));return {note:t.map(x=>x.name).join(" و ")||"🛡️ المتصدّر محصّن"};}
+    case "shortLead":{const t=topTeams().filter(x=>x!==p&&!immune(x));t.forEach(x=>x.shortN=Math.max(x.shortN,2));return {note:t.map(x=>x.name).join(" و ")||"🛡️ المتصدّر محصّن"};}
   }
   return {};
 }
@@ -12264,7 +12375,8 @@ function spinWheel(kind,p){
       };
       if(!r.pick)return allowGo();
       /* «اخطف ١٠٠ من فريق تختاره»: يختار الفريق ضحيّته */
-      const others=G.players.filter(x=>x!==p&&!x.out),box2=$("#wpick");
+      const others=G.players.filter(x=>x!==p&&!x.out&&!immune(x)),box2=$("#wpick");
+      if(!others.length){wr.innerHTML="🛡️ كل المنافسين محصّنون<small>لا خطف هذه المرّة</small>";return allowGo();}
       const doPick=t=>{
         if(!box2.classList.contains("on"))return;box2.classList.remove("on");clearTimeout(idle);
         const amt=Math.min(s.v,t.score);if(amt){award(t,-amt);award(p,amt);}
@@ -12320,8 +12432,14 @@ function reveal(pi,ok,chosen,info){
       badge(`${p.name}: سُرق سؤاله — لا نقاط`,"#D97A2B");
       if(info.sn.kept)badge(`عاد إلى ${p.name} في سؤاله القادم: ${info.sn.kept}`,"#1FA173");
     }
+    else if(info.pass){
+      const t=info.pass.by;
+      badge(`↪️ ${t.name}  ${ok?"+":"−"}${ar(PASS_PTS)}`,ok?t.color:"#FF6B57");
+      badge(ok?`${p.name} مرّر سؤاله — لا نقاط`:`${p.name}  +${ar(PASS_PTS)}  (نجح التمرير)`,ok?"#D97A2B":p.color);
+      if(info.pass.kept)badge(`عاد إلى ${p.name} في سؤاله القادم: ${info.pass.kept}`,"#1FA173");
+    }
     else{
-      if(G.sn&&G.sn.fail){const t=G.players[G.sn.by];badge(`🎯 ${t.name} أخطأ في السرقة  −${ar(SN_LOSS)}`,"#FF6B57");}
+      if(G.sn&&G.sn.fail){const t=G.players[G.sn.by];badge(`🎯 ${t.name} أخطأ في السرقة  ${G.sn.loss?"−"+ar(G.sn.loss):"🛡️ بلا خصم"}`,"#FF6B57");}
       if(ok&&info.risk)badge(p.name+" — نجا بلا خسارة",p.color);
       else if(ok&&info.pts!=null){
         badge(`${p.name}  +${ar(info.pts)}`+(info.mlab?`  (${info.mlab})`:""),p.color);
@@ -12331,8 +12449,9 @@ function reveal(pi,ok,chosen,info){
       }
       if(!ok&&G.steal)badge("ضاع الخطف مع الخطأ","#D97A2B");
       if(!ok&&info.risk&&G.lastWheel)badge("العجلة: "+G.lastWheel.full,"#FF6B57");
+      if(info.saved)badge("🛡️ الحصانة منعت الخصم","#1FA173");
       if(!ok&&info.lostDbl)badge("خسارة المضاعفة −٥٠","#FF6B57");
-      if(info.timeout&&F("slow"))badge(p.name+": سؤاله التالي ×٠٫٩","#D97A2B");
+      if(info.timeout&&p.slow)badge(p.name+": سؤاله التالي ×٠٫٩","#D97A2B");
     }
     $("#expl").textContent=q.e;
     $("#src").textContent="المصدر: "+q.s;
@@ -12383,7 +12502,7 @@ async function nextRound(){
   if(!isRisk){G.locked=p.lockN>0;if(G.locked)p.lockN--;}
   if(isRisk){
     G.risk=true;drawStrip();await nextQ();
-    await banner("العَقَبة",p.name+" — الصحيحة ٠، والخطأ يدير عجلة العقوبة"+(p.shield?" (معه حصانة 🛡️)":""),"red",2000);
+    await banner("العَقَبة",p.name+" — الصحيحة ٠، والخطأ يدير عجلة العقوبة"+(immune(p)?" (محصّن 🛡️)":""),"red",2000);
     show("s-q");renderQ();return startTurn();
   }
   /* المكافآت المؤجّلة تُستهلك في أول سؤال عادي */
@@ -12593,7 +12712,7 @@ function soloEnd(){
 function spaceAct(){
   const cur=curScr();
   if($("#wheel").classList.contains("on")){if(G.wheelContinue)G.wheelContinue();return;}
-  if($("#banner").classList.contains("on"))return;
+  if($("#banner").classList.contains("on")||snOpen())return;
   if(cur==="s-home")startFlow();
   else if(cur==="s-q"&&G.phase==="reading")showOpts();
   else if(cur==="s-bet"&&G.betPhase==="gate")betReveal();
@@ -12638,7 +12757,7 @@ document.addEventListener("keydown",e=>{
   if(snOpen()){
     const sk=code.match(/^(Digit|Numpad)([1-6])$/);
     if(code==="Escape"||code==="Digit0"||code==="Numpad0"){e.preventDefault();closeSnatch();}
-    else if(sk){const t=SN_LIST.find(x=>x.i===parseInt(sk[2])-1);if(t)pickSnatch(t);}
+    else if(sk){const t=SN_LIST.find(x=>x.i===parseInt(sk[2])-1);if(t)SN_PICK(t);}
     return;
   }
   const dk=code.match(/^(Digit|Numpad)([1-5])$/);
@@ -12698,6 +12817,10 @@ function buildGuide(host){
       const r=d.querySelector("input"),out=d.querySelector(".gd-out"),draw=()=>{const n=+r.value,b=n%10===0,k=n%4===0;
         out.innerHTML="الجولة <b>"+ar(n)+"</b><br>"+(b&&k?"🎁 مكافآت ثم 🚧 عقبة":b?"🎁 جولة المكافآت":k?"🚧 العقبة — لا مساعدات":"جولة عادية");};
       r.oninput=draw;draw();}},
+   {i:"🎴",tab:"البطاقات",h:"بطاقتان من عجلة المكافآت",pts:["تبقى البطاقة عندكم وتستعملونها متى شئتم أثناء الأسئلة","زرّها في بطاقة فريقكم أسفل الشاشة، أو في جوالكم"],
+    demo(d){const A=[["🛡️ حصانة لجولة","جولة كاملة: لا خصم، ولا سرقة، ولا خطف، ولا عجلة عقوبة"],["↪️ تمرير السؤال","في دوركم وقبل المساعدات: يجيب منافس تختارونه. أصاب؟ +٥٠ له. أخطأ؟ تنتقل ٥٠ منه إليكم"]];
+      d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]}</button>`).join("")}</div><div class="gd-out">اضغط على بطاقة</div>`;
+      d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][1];};}},
    {i:"⌨️",tab:"المفاتيح",h:"اختصارات لوحة المفاتيح",pts:[],
     demo(d){const K=[["١–٤","الإجابة"],["٥ ٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"],["مسافة","اعرض / التالي / متابعة"]];
       d.innerHTML=`<div class="gd-keys">${K.map(k=>`<div class="gd-key"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>`;d.style.border="0";d.style.background="none";}},
@@ -13082,8 +13205,9 @@ function applyPending(){
   });
   /* الجوالات: فريق محذوف → بلا فريق، وتتحرّك الأرقام بعده */
   MP.cl.forEach(c=>{if(c.team==null)return;const k=oldIdx.indexOf(c.team);c.team=k>=0?k:null;});
-  keep.forEach((p,k)=>p.i=k);
+  keep.forEach((p,k)=>{p.i=k;p.immLeft=Math.max(0,p.immTo-G.idx);});
   G.players=keep;G.n=keep.length;G.idx=r*G.n;G.turn=0;
+  keep.forEach(p=>p.immTo=p.immLeft?G.idx+(p.immLeft>=oldN?G.n:Math.min(p.immLeft,G.n)):0);
   drawStrip();
   toast("تم تحديث الفرق");
 }
@@ -13279,12 +13403,14 @@ function mpAct(c,m){
   switch(m.a){
     case "rename":{const nm=String(v||"").trim().slice(0,16);
       if(nm&&T!=null&&P[T]){P[T].name=nm;const inp=$("#tn"+T);if(inp)inp.value=nm;mpPeople();MP.force=true;}break;}
-    case "show":if(scr==="s-q"&&!bn&&!wheel&&G.phase==="reading"&&its(G.turn))showOpts();break;
+    case "show":if(scr==="s-q"&&!bn&&!wheel&&G.phase==="reading"&&its(G.turn)&&!snOpen())showOpts();break;
     case "opt":if(scr==="s-q"&&G.phase==="answer"&&!snOpen()&&Number.isInteger(v)&&v>=0&&v<G.map.length
       &&its(G.sn&&G.sn.stage==="steal"?G.sn.by:G.turn))pressOpt(v);break;
     case "aid":if(scr==="s-q"&&G.phase==="answer"&&!snOpen()&&!G.solo&&its(G.turn))useAid(String(v));break;
     case "snatch":{const t=c.pres&&Number.isInteger(v)?P[v]:T!=null?P[T]:null;
       if(scr==="s-q"&&t&&!snOpen())snatchBy(t);break;}
+    case "imm":if(T!=null&&P[T]&&!snOpen()&&!bn&&!wheel)useImm(P[T]);break;
+    case "pass":if(T!=null&&P[T]&&P[v]&&!snOpen()&&!bn&&!wheel)usePass(P[T],P[v]);break;
     case "wgo":if(wheel&&G.wheelContinue&&its(G.wheelTeam))G.wheelContinue();break;
     case "wpick":if(wheel&&its(G.wheelTeam)){const b=$(`#wpick.on .wpb[data-i="${+v}"]`);if(b)b.click();}break;
     case "bet":if(scr==="s-bet"&&T===G.turn&&(G.betPhase==="gate"||G.betPhase==="pick")&&BET_OPTS[v]){
@@ -13315,7 +13441,9 @@ function mpSnap(){
     if(G.phase==="answer"&&!G.solo&&!G.tb&&!G.fin&&!G.risk&&!G.sn&&F("aids"))
       s.aids=AIDS.map(a=>{const st=aidState(a);return [a.id,a.icon,aidName(a),a.id==="dbl"?"×٢ · الخطأ −٥٠":"−"+ar(a.cost),st.on?1:0,st.why];});
     const ss=snatchState();
-    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?G.sn.stage:"",ss.guard?snRivals().map(t=>t.i):0];
+    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?(G.sn.pass?"pass":G.sn.stage):"",ss.guard?snRivals().map(t=>t.i):0];
+    if(!G.solo&&P.some(p=>p.immN||p.passN||immune(p)))
+      s.cd=P.map(p=>[p.immN,p.passN,immune(p)?1:0,immWhy(p),passWhy(p),passWhy(p)?[]:passTo(p).map(t=>t.i)]);
     s.tm=G.phase==="reading"?{inf:noTimer()?1:0,run:0,left:qTime(q)*1000}
       :{inf:G.noTimer?1:0,run:tRAF?1:0,e:tRAF?Math.round(tEnd/100):0,left:tRAF?0:Math.round(tPaused?tLeft:0),fz:G.frozen?1:0};
   }
@@ -13466,6 +13594,8 @@ function ctlClick(e){
     MPC.team=a==="_team"?v:null;MPC.pres=a==="_pres"?true:MPC.pa;MPC.edit=false;
     ctlSave();ctlHello();vib(30);return ctlRender();
   }
+  if(a==="_card"){MPC.card=MPC.card===dv?"":dv;vib(20);return ctlRender();}
+  if(a==="imm"||a==="pass")MPC.card="";
   if(a==="_code")return ctlGoCode();
   if(a==="_fs"){try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const el=document.documentElement,r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(x){}return;}
   if(a==="_ren"){
@@ -13548,12 +13678,25 @@ function ctlWaitView(){
         <div class="cnote">يبدؤها المقدّم من الشاشة الكبيرة${MPC.pres?"، أو من هنا حين تصل إلى شاشة «السباق إلى كم؟»":""}</div>`)
     +ctlTeams(false)+(MPC.pres&&lob?cb("cont","ابدأ المسابقة ▶"):"");
 }
+/* بطاقات فريقي: ضغطة تفتح التأكيد أو اختيار المنافس، ثم تُرسل */
+function ctlCards(){
+  const s=MPC.s,P=s.teams,T=MPC.team,c=s.cd&&T!=null?s.cd[T]:null;if(!c||s.sp||(s.sn&&s.sn[2]==="pass"))return "";
+  const [im,ps,on,wi,wp,to]=c,x=n=>n>1?" ×"+ar(n):"";let h="";
+  if(on)h+=`<div class="ccon">🛡️ فريقكم محصّن الآن</div>`;
+  const bt=(k,t,sub,w)=>`<button type="button" class="ccd ${k}" data-a="_card" data-v="${k}"${w?" disabled":""}>${t}<small>${esc(w||sub)}</small></button>`;
+  if((im&&!on)||ps)h+=`<div class="ccds">`+(im&&!on?bt("imm","🛡️ حصانة"+x(im),"جولة كاملة بلا خصم ولا سرقة",wi):"")
+    +(ps?bt("pass","↪️ تمرير"+x(ps),"اختاروا من يجيب مكانكم",wp):"")+`</div>`;
+  if(MPC.card==="imm"&&im&&!on&&!wi)h+=cb("imm","🛡️ فعّلوا الحصانة الآن")+cb("_card","ليس الآن","","ghost");
+  if(MPC.card==="pass"&&ps&&!wp)h+=`<div class="cnote">إن أصاب +${ar(PASS_PTS)} له · إن أخطأ تنتقل ${ar(PASS_PTS)} منه إليكم</div><div class="cgrid">`
+    +to.map(i=>`<button type="button" class="ctb" data-a="pass" data-v="${i}" style="--pc:${P[i][1]}"><span>${P[i][2]}</span>${esc(P[i][0])}</button>`).join("")+`</div>`;
+  return h;
+}
 function ctlQView(){
   const s=MPC.s,q=s.q,P=s.teams,T=MPC.team,ph=s.ph,live=ph==="reading"||ph==="answer";
   let h=`<div class="cmeta">${esc(q.r)} · ${esc(q.c)}</div><div class="cturn">${esc(q.tb)}</div>`
     +`<div class="cline"><span class="cdif">${esc(q.d)}</span>${live?`<span class="ctime" id="ct-t"></span>`:""}</div>`
     +`<div class="cqt">${esc(q.t)}</div>`+(q.h?`<div class="chint">${esc(q.h)}</div>`:"");
-  if(ph==="reading")return h+(ctlMine(s.turn)?cb("show","اعرض الإجابات ▶"):`<div class="cnote">يقرأ ${tchip(P[s.turn])} السؤال… وتظهر الإجابات بعد قليل</div>`);
+  if(ph==="reading")return h+(ctlMine(s.turn)?cb("show","اعرض الإجابات ▶"):`<div class="cnote">يقرأ ${tchip(P[s.turn])} السؤال… وتظهر الإجابات بعد قليل</div>`)+ctlCards();
   const my=ctlMine(s.by),can=ph==="answer"&&my&&!s.sp;
   if(q.o)h+=`<div class="copts">`+q.o.map(([o,f],j)=>`<button type="button" class="copt${f.split("").map(x=>" f"+x).join("")}" data-a="opt" data-v="${j}"${!can||f.includes("k")?" disabled":""}><span class="k">${OPTK[j]}</span><span>${esc(o)}</span></button>`).join("")+`</div>`;
   if(s.aids&&ctlMine(s.turn))h+=`<div class="caids">`+s.aids.map(([id,ic,nm,pr,on,why])=>
@@ -13565,7 +13708,9 @@ function ctlQView(){
   }
   if(s.sn&&s.sn[3]&&ph==="answer"&&!s.sp&&T!=null&&s.sn[3].includes(T))
     h+=`<button type="button" class="csn guard" disabled>🛡️ السؤال محميّ<small>تتاح السرقة بعد ${ar(SN_GUARD)} ثوانٍ من عرض الإجابات</small></button>`;
-  if(ph==="answer"&&!my)h+=`<div class="cnote">${s.sn&&s.sn[2]==="steal"?"🎯 "+tchip(P[s.by])+" يسرق السؤال":"دور "+tchip(P[s.turn])+" — يجيب من جواله أو من الشاشة"}</div>`;
+  if(ph==="answer")h+=ctlCards();
+  if(ph==="answer"&&my&&s.by!==s.turn&&s.sn&&s.sn[2]==="pass")h+=`<div class="cnote">↪️ ${tchip(P[s.turn])} مرّر إليكم السؤال — أجيبوا!</div>`;
+  if(ph==="answer"&&!my)h+=`<div class="cnote">${s.by!==s.turn&&!(s.sn&&s.sn[2]==="steal")?"↪️ "+tchip(P[s.by])+" يجيب السؤال الممرَّر":s.sn&&s.sn[2]==="steal"?"🎯 "+tchip(P[s.by])+" يسرق السؤال":"دور "+tchip(P[s.turn])+" — يجيب من جواله أو من الشاشة"}</div>`;
   if(ph==="locked")h+=`<div class="cnote">قُفلت الإجابة… لحظات</div>`;
   return h;
 }
