@@ -1036,7 +1036,15 @@ body.ctl #ctl{display:flex;flex-direction:column;gap:.8rem;position:relative;z-i
 .ctop .chg:first-of-type.fsb{margin-inline-start:auto}
 .ctop{flex-wrap:nowrap}
 .ctop .chg{flex:0 0 auto;white-space:nowrap;padding:.25rem .65rem}
-.ctop .tm{flex:0 1 auto;max-width:none}
+.ctop .tm{flex:0 1 auto;max-width:none;min-width:0}
+.ctop .tm i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cturn{white-space:pre-line}
+#ctl .tc{color:var(--pc)}
+.ctally .tc{border-color:currentColor}
+html[data-theme="light"] .cbn{background:#fffdf6;color:var(--gold);box-shadow:0 .6rem 2rem rgba(60,45,5,.28)}
+html[data-theme="light"] .cbn b{color:var(--gold)}
+html[data-theme="light"] .cbn span{color:#3b3a33}
+html[data-theme="light"] #ctl .tc{color:color-mix(in srgb,var(--pc) 58%,#000)}
 .ctop .chg{font:inherit;font-size:.85rem;color:var(--bone-dim);background:none;border:.1rem solid rgba(255,255,255,.2);border-radius:2rem;padding:.25rem .8rem}
 .cmain{display:flex;flex-direction:column;gap:.75rem}
 .cmain .btn{width:100%;font-size:1.25rem;padding:.9rem 1rem}
@@ -13707,14 +13715,14 @@ function mpSnap(){
   }
   if(scr==="s-q"&&q){
     s.ph=G.phase;s.by=G.sn&&G.sn.stage==="steal"?G.sn.by:G.turn;s.sp=snOpen()?1:0;
-    s.q={t:q.q,r:tx("#p-round"),c:tx("#p-cat"),d:tx("#p-dif"),tb:$("#turnbar").innerText,
+    s.q={t:q.q,r:tx("#p-round"),c:tx("#p-cat"),d:tx("#p-dif"),tb:$("#turnbar").innerText.replace(/\s*·\s*/g,"\n"),
       h:$("#clue").classList.contains("on")?tx("#clue"):""};
     if(G.phase!=="reading")s.q.o=$$("#opts .opt").map((el,j)=>[q.o[G.map[j]],
       ["killed","picked","right","wrong","dim"].filter(k=>el.classList.contains(k)).map(k=>k[0]).join("")]);
     if(G.phase==="answer"&&!G.solo&&!G.tb&&!G.fin&&!G.risk&&!G.sn&&F("aids"))
       s.aids=AIDS.map(a=>{const st=aidState(a);return [a.id,a.icon,aidName(a),a.id==="dbl"?"×٢ · الخطأ −٥٠":"−"+ar(a.cost),st.on?1:0,st.why];});
     const ss=snatchState();
-    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?(G.sn.pass?"pass":G.sn.stage):"",ss.guard?snRivals().map(t=>t.i):0];
+    if(ss.show)s.sn=[ss.on?1:0,ss.on?snRivals().map(t=>t.i):[],G.sn?(G.sn.pass?"pass":G.sn.stage):"",ss.guard?snRivals().map(t=>t.i):0,ss.why==="بعد مساعدة صاحب السؤال"?1:0];
     if(!G.solo&&P.some(p=>p.immN||p.passN||immune(p)))
       s.cd=P.map(p=>[p.immN,p.passN,immune(p)?1:0,immWhy(p),passWhy(p),passWhy(p)?[]:passTo(p).map(t=>t.i)]);
     s.tm=G.phase==="reading"?{inf:noTimer()?1:0,run:0,left:qTime(q)*1000}
@@ -13789,7 +13797,9 @@ function mpUI(){
 }
 $$(".mpbtn").forEach(b=>b.onclick=openMP);
 /* تجديد الغرفة: رمز جديد وباركود جديد، ويحتاج كل جوال إلى مسحه من جديد */
-$("#mp-renew").onclick=()=>{S.tick();mpRestart(rid(4));};
+const mpBye=nw=>{if(MP.net&&MP.cl.size)MP.net.send(mpTopic(MP.code)+"/s",{t:"bye",f:MP.me,n:++MP.n,nw});};
+$("#mp-renew").onclick=()=>{S.tick();mpBye(1);mpRestart(rid(4));};
+addEventListener("pagehide",()=>mpBye(0));
 /* توزيع الجوالات من الشاشة الكبيرة: الضغط على جوال ينقله إلى الفريق التالي */
 $("#mp-ppl-in").onclick=e=>{
   const b=e.target.closest("[data-cid]");if(!b)return;
@@ -13844,10 +13854,12 @@ function ctlGot(m){
     if(m.id===MPC.me){MPC.team=Number.isInteger(m.team)?m.team:null;MPC.edit=false;ctlSave();ctlHello();vib(30);ctlRender();}
     return;
   }
+  if(m.t==="bye"){if(m.f===MPC.hf){MPC.ok=false;MPC.lost=true;MPC.gone=!!m.nw;vib(30);ctlRender();}return;}
   if(m.t!=="st"||!m.s)return;
   if(m.f!==MPC.hf){if(m.t0<MPC.ht0)return;MPC.hf=m.f;MPC.ht0=m.t0;MPC.hn=0;}
   if(m.n<=MPC.hn)return;MPC.hn=m.n;MPC.rx=Date.now();
-  const s=MPC.s=m.s;MPC.ok=true;MPC.lost=false;
+  const s=MPC.s=m.s;MPC.ok=true;MPC.lost=MPC.gone=false;
+  const cq=s.scr==="s-q"&&(s.ph==="reading"||s.ph==="answer")?s.q.t+s.turn:"";if(cq!==MPC.cq){MPC.cq=cq;MPC.card="";}
   MPC.tEnd=s.tm&&s.tm.run?Date.now()+s.tm.left:0;
   /* اهتزاز عند بدء دور الفريق أو رهانه */
   const k=s.scr==="s-q"&&s.ph==="reading"&&MPC.team===s.turn?"q|"+s.q.t:s.scr==="s-bet"&&MPC.team===s.turn?"b|"+s.turn:"";
@@ -13857,7 +13869,7 @@ function ctlGot(m){
 async function wake(){try{if(navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>WL=null);}}catch(e){}}
 const ctlMine=i=>MPC.pres||MPC.team===i||!!(MPC.s&&MPC.s.solo);
 const cb=(a,label,v,cls)=>`<button type="button" class="btn${cls?" "+cls:""}" data-a="${a}"${v!=null?` data-v="${v}"`:""}>${label}</button>`;
-const tchip=t=>t?`<span style="color:${t[1]}">${t[2]} ${esc(t[0])}</span>`:"";
+const tchip=t=>t?`<span class="tc" style="--pc:${t[1]}">${t[2]} ${esc(t[0])}</span>`:"";
 function ctlClick(e){
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
   wake();
@@ -13868,7 +13880,7 @@ function ctlClick(e){
     ctlSave();ctlHello();vib(30);return ctlRender();
   }
   if(a==="_card"){MPC.card=MPC.card===dv?"":dv;vib(20);return ctlRender();}
-  if(a==="imm"||a==="pass")MPC.card="";
+  if(a==="imm"||a==="pass"){MPC.card="";vib(25);ctlSend(a,v);return ctlRender();}
   if(a==="_code")return ctlGoCode();
   if(a==="_fs"){try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const el=document.documentElement,r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(x){}return;}
   if(a==="_ren"){
@@ -13887,12 +13899,12 @@ document.addEventListener("webkitfullscreenchange",()=>{if(document.body.classLi
 function ctlRender(){
   const s=MPC.s,P=s?s.teams:[],t=MPC.team!=null?P[MPC.team]:null;
   $("#ctl-top").innerHTML=`<span class="dot${MPC.ok?" on":""}"></span>`
-    +(t?`<span class="tm" style="--pc:${t[1]}">${t[2]} ${esc(t[0].replace(/^فريق\s+/,""))}</span>`:"")
+    +(t?`<span class="tm" style="--pc:${t[1]}">${t[2]} <i>${esc(t[0].replace(/^فريق\s+/,""))}</i></span>`:"")
     +(MPC.pres?`<span class="tm">🎙️ المقدّم</span>`:"")
     +(!t&&!MPC.pres?`<span class="tm">${esc(CONFIG.name)}</span>`:"")
     +(t&&MPC.ok&&!MPC.edit?`<button type="button" class="chg" data-a="_ren" title="غيّر اسم الفريق" aria-label="غيّر اسم الفريق">✏️</button>`:"")
     +(MPC.ok&&!MPC.edit&&(t||MPC.pres)?`<button type="button" class="chg" data-a="_edit">تغيير</button>`:"")
-    +(FS_OK?`<button type="button" class="chg fsb" data-a="_fs" title="شاشة كاملة" aria-label="شاشة كاملة">${fsOn()?"🗗 خروج":"⛶ كاملة"}</button>`:"");
+    +(FS_OK?`<button type="button" class="chg fsb" data-a="_fs" title="شاشة كاملة" aria-label="شاشة كاملة">${fsOn()?"🗗":"⛶"}${t?"":fsOn()?" خروج":" كاملة"}</button>`:"");
   const h=ctlView(),main=$("#ctl-main");
   if(h!==MPC.lastH){
     const keep=$$("#ctl-main input").map(i=>[i.id,i.type==="checkbox"?i.checked:i.value,document.activeElement===i]);
@@ -13914,7 +13926,7 @@ function ctlView(){
     case "s-q":return s.q?ctlQView():ctlWaitView();
     case "s-rev":return ctlRevView();
     case "s-board":return `<div class="cmeta">${esc(s.board.k)}</div><div class="cgrid">`+s.board.rows.map(r=>
-      `<div class="crow" style="color:${esc(r[4])}"><span>${esc(r[0])}</span><span>${esc(r[1])}<br><small>${esc(r[2])}</small></span><span class="v">${esc(r[3])}</span></div>`).join("")
+      `<div class="crow tc" style="--pc:${esc(r[4])}"><span>${esc(r[0])}</span><span>${esc(r[1])}<br><small>${esc(r[2])}</small></span><span class="v">${esc(r[3])}</span></div>`).join("")
       +`</div>`+cb("cont","أكملوا ▶");
     case "s-final":return `<div class="cbig">اكتمل السباق!</div><div class="cnote">أكثر من فريق تجاوز الهدف — كيف نختم؟</div>`
       +(MPC.pres?cb("fin","🏁 إنهاء المسابقة الآن",1,"ghost")+cb("fin","🎲 رهان الختام",2):`<div class="cnote">يُختار على الشاشة الكبيرة</div>`);
@@ -13927,7 +13939,7 @@ function ctlView(){
 }
 function ctlConnView(){
   const late=Date.now()-MPC.since>8000;
-  const msg=MPC.lost?"انقطع الاتصال بالشاشة — نعيد المحاولة…":!MPC.up?(late?"تعذّر الوصول إلى خوادم الربط — تأكّد من اتصال الجوال بالإنترنت":"جارٍ الاتصال…")
+  const msg=MPC.gone?"تجدّدت الغرفة — امسح الباركود الجديد من الشاشة الكبيرة، أو اكتب رمزها هنا":MPC.lost?"انقطع الاتصال بالشاشة — نعيد المحاولة…":!MPC.up?(late?"تعذّر الوصول إلى خوادم الربط — تأكّد من اتصال الجوال بالإنترنت":"جارٍ الاتصال…")
     :late?"لم نجد غرفة بهذا الرمز — تأكّد من الرمز، وأن الشاشة الكبيرة في شاشة «الفِرق» أو فتحت نافذة 📱":"ندخل الغرفة…";
   return `<div class="cjt">${esc(CONFIG.name)}</div><div class="cspin"></div><div class="cnote">${msg}</div>
     <div class="cnote">الغرفة <b dir="ltr">${esc(MP_J)}</b></div>
@@ -13949,29 +13961,32 @@ function ctlWaitView(){
     +(s.run?`<div class="cbig">لحظات…</div><div class="cnote">تابعوا الشاشة الكبيرة</div>`
       :`<div class="cnote">${t?"أنت في "+tchip(t)+" ✔":"🎙️ أنت المقدّم"}</div><div class="cbig">بانتظار بدء المسابقة</div>
         <div class="cnote">يبدؤها المقدّم من الشاشة الكبيرة${MPC.pres?"، أو من هنا حين تصل إلى شاشة «السباق إلى كم؟»":""}</div>`)
-    +ctlTeams(false)+(MPC.pres&&lob?cb("cont","ابدأ المسابقة ▶"):"");
+    +ctlTeams(false)+(MPC.pres&&lob&&!s.run?cb("cont","ابدأ المسابقة ▶"):"");
 }
 /* بطاقات فريقي: ضغطة تفتح التأكيد أو اختيار المنافس، ثم تُرسل */
+function ctlCardOpen(){const c=MPC.s.cd&&MPC.team!=null?MPC.s.cd[MPC.team]:null;
+  return !!c&&((MPC.card==="imm"&&!!c[0]&&!c[2]&&!c[3])||(MPC.card==="pass"&&!!c[1]&&!c[4]));}
 function ctlCards(){
   const s=MPC.s,P=s.teams,T=MPC.team,c=s.cd&&T!=null?s.cd[T]:null;if(!c||s.sp||(s.sn&&s.sn[2]==="pass"))return "";
   const [im,ps,on,wi,wp,to]=c,x=n=>n>1?" ×"+ar(n):"";let h="";
   if(on)h+=`<div class="ccon">🛡️ فريقكم محصّن الآن</div>`;
   const bt=(k,t,sub,w)=>`<button type="button" class="ccd ${k}" data-a="_card" data-v="${k}"${w?" disabled":""}>${t}<small>${esc(w||sub)}</small></button>`;
-  if((im&&!on)||ps)h+=`<div class="ccds">`+(im&&!on?bt("imm","🛡️ حصانة"+x(im),"جولة كاملة بلا خصم ولا سرقة",wi):"")
+  const open=ctlCardOpen();
+  if(!open&&((im&&!on)||ps))h+=`<div class="ccds">`+(im&&!on?bt("imm","🛡️ حصانة"+x(im),"جولة كاملة بلا خصم ولا سرقة",wi):"")
     +(ps?bt("pass","↪️ تمرير"+x(ps),"اختاروا من يجيب مكانكم",wp):"")+`</div>`;
   if(MPC.card==="imm"&&im&&!on&&!wi)h+=cb("imm","🛡️ فعّلوا الحصانة الآن")+cb("_card","ليس الآن","","ghost");
   if(MPC.card==="pass"&&ps&&!wp)h+=`<div class="cnote">إن أصاب +${ar(PASS_PTS)} له · إن أخطأ تنتقل ${ar(PASS_PTS)} منه إليكم</div><div class="cgrid">`
-    +to.map(i=>`<button type="button" class="ctb" data-a="pass" data-v="${i}" style="--pc:${P[i][1]}"><span>${P[i][2]}</span>${esc(P[i][0])}</button>`).join("")+`</div>`;
+    +to.map(i=>`<button type="button" class="ctb" data-a="pass" data-v="${i}" style="--pc:${P[i][1]}"><span>${P[i][2]}</span>${esc(P[i][0])}</button>`).join("")+`</div>`+cb("_card","ليس الآن","","ghost");
   return h;
 }
 function ctlQView(){
   const s=MPC.s,q=s.q,P=s.teams,T=MPC.team,ph=s.ph,live=ph==="reading"||ph==="answer";
-  let h=`<div class="chead"><div><div class="cmeta">${esc(q.r)} · ${esc(q.c)} · ${esc(q.d)}</div><div class="cturn">${esc(q.tb)}</div></div>${live?`<span class="ctime" id="ct-t"></span>`:""}</div>`
+  let h=`<div class="chead"><div><div class="cmeta">${esc(q.r)}<br>${esc(q.c)} · ${esc(q.d)}</div><div class="cturn">${esc(q.tb)}</div></div>${live?`<span class="ctime" id="ct-t"></span>`:""}</div>`
     +`<div class="cqt">${esc(q.t)}</div>`+(q.h?`<div class="chint">${esc(q.h)}</div>`:"");
   if(ph==="reading")return h+(ctlMine(s.turn)?cb("show","اعرض الإجابات ▶"):`<div class="cnote">يقرأ ${tchip(P[s.turn])} السؤال… وتظهر الإجابات بعد قليل</div>`)+ctlCards();
   const my=ctlMine(s.by),can=ph==="answer"&&my&&!s.sp;
   if(q.o)h+=`<div class="copts">`+q.o.map(([o,f],j)=>`<button type="button" class="copt${f.split("").map(x=>" f"+x).join("")}" data-a="opt" data-v="${j}"${!can||f.includes("k")?" disabled":""}><span class="k">${OPTK[j]}</span><span>${esc(o)}</span></button>`).join("")+`</div>`;
-  if(s.aids&&ctlMine(s.turn))h+=`<div class="caids">`+s.aids.map(([id,ic,nm,pr,on,why])=>
+  if(s.aids&&ctlMine(s.turn)&&!ctlCardOpen())h+=`<div class="caids">`+s.aids.map(([id,ic,nm,pr,on,why])=>
     `<button type="button" class="caid" data-a="aid" data-v="${id}"${on?"":" disabled"}><span>${ic} ${esc(nm)}</span><small>${esc(on?pr:why||"—")}</small></button>`).join("")+`</div>`;
   if(s.sn&&s.sn[0]&&ph==="answer"&&!s.sp){
     const riv=s.sn[1];
@@ -13980,6 +13995,7 @@ function ctlQView(){
   }
   if(s.sn&&s.sn[3]&&ph==="answer"&&!s.sp&&T!=null&&s.sn[3].includes(T))
     h+=`<button type="button" class="csn guard" disabled>🛡️ السؤال محميّ<small>تتاح السرقة بعد ${ar(SN_GUARD)} ثوانٍ من بداية الوقت</small></button>`;
+  if(s.sn&&s.sn[4]&&ph==="answer"&&T!=null&&T!==s.turn)h+=`<div class="cnote">🎯 لا سرقة لهذا السؤال: صاحبه استعمل مساعدة</div>`;
   if(ph==="answer")h+=ctlCards();
   if(ph==="answer"&&my&&s.by!==s.turn&&s.sn&&s.sn[2]==="pass")h+=`<div class="cnote">↪️ ${tchip(P[s.turn])} مرّر إليكم السؤال — أجيبوا!</div>`;
   if(ph==="answer"&&!my)h+=`<div class="cnote">${s.by!==s.turn&&!(s.sn&&s.sn[2]==="steal")?"↪️ "+tchip(P[s.by])+" يجيب السؤال الممرَّر":s.sn&&s.sn[2]==="steal"?"🎯 "+tchip(P[s.by])+" يسرق السؤال":"دور "+tchip(P[s.turn])+" — يجيب من جواله أو من الشاشة"}</div>`;
@@ -13989,7 +14005,7 @@ function ctlQView(){
 function ctlRevView(){
   const s=MPC.s,r=s.rev;
   return `<div class="cverd ${r.ok?"ok":"no"}">${esc(r.v)}</div><div class="cans">✔ ${esc(r.a)}</div>`
-    +(r.t.length?`<div class="ctally">`+r.t.map(([x,c])=>`<span style="color:${esc(c)};border-color:${esc(c)}">${esc(x)}</span>`).join("")+`</div>`:"")
+    +(r.t.length?`<div class="ctally">`+r.t.map(([x,c])=>`<span class="tc" style="--pc:${esc(c)}">${esc(x)}</span>`).join("")+`</div>`:"")
     +`<div class="cdyk"><b>💡 هل تعلم؟</b>${esc(r.e)}</div><div class="csrc">${esc(r.s)}</div>`
     +(s.gp!=="rev"?`<div class="cnote">لحظات…</div>`:ctlMine(s.turn)?cb("next",esc(r.nx)+" ▶"):`<div class="cnote">ينتقل ${tchip(s.teams[s.turn])} إلى التالي</div>`);
 }
