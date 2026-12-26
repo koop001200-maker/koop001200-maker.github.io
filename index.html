@@ -1210,20 +1210,60 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
   .strip.many .cdb,.strip.many .cdon{font-size:.66rem;padding:.2rem .3rem}
   .strip.many .pl.active{transform:none}
 }
+/* الأسئلة والخيارات الطويلة: أسطر متوازنة بلا كلمة وحيدة، والنص في وسط المحراب لا ملاصق لقوسه */
+#qtext,.opt>span:not(.k),.clue{text-wrap:balance}
+#qsub:empty{display:none}
+#s-q .arch{padding:2.5rem 3rem 1.5rem}
+#s-q.open .arch{padding:2rem 2.8rem 1rem}
+#s-q.tight .arch{padding:1.5rem 2.4rem .6rem}
+#turnbar .look{white-space:nowrap}
+/* جوال اللاعب: المؤقّت بجانب اسم الدور، والمساعدات ثلاث في الصف لتظهر كلها مع السؤال الطويل */
+.cqt,.cturn,.cmeta,.copt>span:not(.k){text-wrap:balance}
+.cqt{line-height:1.55;padding:.65rem .8rem .5rem}
+.chead{display:flex;align-items:center;gap:.6rem}
+.chead>div{flex:1 1 0;min-width:0}
+.chead .ctime{width:3.2rem;height:3.2rem;font-size:1.3rem}
+#ctl-main .copts{gap:.4rem}
+#ctl-main .copt{padding-block:.6rem;min-height:3.1rem}
+.caids:has(.caid:nth-child(5)){grid-template-columns:repeat(6,1fr);gap:.35rem}
+.caids:has(.caid:nth-child(5)) .caid{grid-column:span 2;padding:.35rem .15rem;font-size:.84rem}
+.caids:has(.caid:nth-child(5)) .caid:nth-child(n+4){grid-column:span 3}
+#s-q.tight .clue.on{min-height:0;margin-top:.35rem;padding:.35rem 1rem}
+@media (max-aspect-ratio:1/1) and (max-width:374px),(min-aspect-ratio:1/1) and (max-height:480px){
+  #s-q.tight .clue.on{font-size:.95rem;line-height:1.35;margin:.25rem auto 0;padding:.2rem .8rem}
+}
+@media (max-aspect-ratio:1/1){
+  #s-q .arch,#s-q.open .arch{padding:1.9rem 1.7rem .9rem}
+  #s-q.tight .arch{padding:1.5rem 1.6rem .5rem;min-height:0}
+  #s-q.tight #qtext{font-size:clamp(1.3rem,5.2vw,1.9rem);line-height:1.36}
+  #s-q.tight .opt{min-height:2.8rem;padding-block:.25rem}
+  #s-q.tight .opts{gap:.4rem}
+}
+/* الجوال الصغير: المساعدات في صفّين، والثمن تحت الاسم */
+@media (max-aspect-ratio:1/1) and (max-width:374px){
+  #s-q .aids{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
+  #s-q .aid{grid-column:span 2;flex-wrap:wrap;justify-content:center;gap:0 .2rem;padding:.2rem .1rem;line-height:1.25}
+  #s-q .aid:nth-child(n+4){grid-column:span 3}
+  #s-q .aid .ai{font-size:.9rem}
+  #s-q .aid .an{font-size:.8rem;white-space:nowrap}
+  #s-q .aid .ap,#s-q .aid .aw{flex:0 0 auto;font-size:.68rem;margin:0}
+  #s-q .aid.off .ap{display:none}
+}
 /* أثناء القياس: بلا حركة انتقال، وإلا قيس الحجم في منتصفها فتذبذب التنسيق */
 #s-q.nomo,#s-q.nomo *{transition:none!important}
 #s-q .opt{transition-property:background-color,border-color,color,opacity,transform,box-shadow,filter}
 /* اسم صاحب الدور له ثلث السطر على الأقل، والشارات تلتفّ إلى سطرين إن ضاق المكان */
 @media (min-aspect-ratio:1/1){
   .qtop .pills{flex:0 1 auto;min-width:0;flex-wrap:wrap;row-gap:.25rem}
-  .qtop #turnbar{flex:1 0 32%;min-width:0;line-height:1.35}
+  .qtop #turnbar{flex:1 0 25%;min-width:0;line-height:1.35}
 }
 @media (min-aspect-ratio:1/1) and (max-height:380px){
   .strip .aidsmini,.qtop #p-cat{display:none}
+  .qtop #turnbar{flex-basis:32%}
   .strip .plbot:not(:has(.bdg)){display:none}
   #s-q.tight .opts{gap:.35rem}
   #s-q.tight .opt{min-height:2.7rem;padding-block:.25rem}
-  #s-q.tight .arch{padding:1rem 2rem .6rem}
+  #s-q.tight .arch{padding:1.2rem 2rem .4rem}
 }
 /* «التالي» لا يختبئ خلف شريط الفرق، وتنسيق مضغوط للجوال بالعرض */
 @media (min-aspect-ratio:1/1){#s-rev{padding-bottom:calc(var(--sh,5rem) + 1rem)}}
@@ -11313,11 +11353,11 @@ const OPTK=["١","٢","٣","٤"];
 const TEAM_NAMES=[0,1,2,3,4,5].map(i=>CONFIG.teamNames.map(t=>t[i]));
 /* المساعدات: كلّما قويت المساعدة زاد ما تقتطعه من نقاط السؤال */
 const AIDS=[
-  {id:"swap",  key:"٥",code:"Digit5",name:"بدّل السؤال",icon:"🔄",cost:50},
-  {id:"freeze",key:"٦",code:"Digit6",name:"إيقاف الوقت",icon:"⏸️",cost:20},
-  {id:"hint",  key:"٧",code:"Digit7",name:"تلميحة",     icon:"💡",cost:70},
-  {id:"two",   key:"٨",code:"Digit8",name:"حذف إجابتين",icon:"✂️",cost:50},
-  {id:"dbl",   key:"٩",code:"Digit9",name:"المضاعفة",   icon:"✖️",cost:0}
+  {id:"freeze",key:"٥",code:"Digit5",name:"إيقاف الوقت",icon:"⏸️",cost:20},
+  {id:"swap",  key:"٦",code:"Digit6",name:"بدّل السؤال",icon:"🔄",cost:50},
+  {id:"two",   key:"٧",code:"Digit7",name:"حذف إجابتين",icon:"✂️",cost:50},
+  {id:"hint",  key:"٨",code:"Digit8",name:"تلميحة",     icon:"💡",cost:70},
+  {id:"dbl",   key:"٩",code:"Digit9",name:"المضاعفة",   icon:"✖️",cost:0}      // خصمها عند الخطأ فقط
 ];
 const freshAids=()=>({swap:false,freeze:false,hint:false,two:false,dbl:false,snatch:false});
 const TARGETS=[500,1000,1500];
@@ -11531,13 +11571,10 @@ $$(".themebtn").forEach(b=>b.onclick=()=>{
 if(window.ResizeObserver){
   const ro=new ResizeObserver(()=>{const r=document.documentElement.style;
     const q=$("#s-q .qtop").offsetHeight,h=$("#strip").offsetHeight;
-    if(q)r.setProperty("--qh",q+"px");if(h)r.setProperty("--sh",h+"px");requestAnimationFrame(()=>fit());});
+    if(q)r.setProperty("--qh",q+"px");if(h)r.setProperty("--sh",h+"px");requestAnimationFrame(fitQ);});
   ["#s-q .qtop","#strip","#s-q .arch","#opts","#aids"].forEach(k=>ro.observe($(k)));
-  /* سؤال طويل: يُصغَّر التنسيق قليلاً ليبقى كل شيء ظاهراً بلا تمرير */
-  const sq=$("#s-q"),fit=()=>{sq.classList.add("nomo");sq.classList.remove("tight");if(sq.scrollHeight>sq.clientHeight+2)sq.classList.add("tight");void sq.offsetHeight;sq.classList.remove("nomo");};
-  const mo=new MutationObserver(()=>requestAnimationFrame(fit));
-  ["#qtext","#opts","#aids","#clue"].forEach(k=>mo.observe($(k),{childList:true,subtree:true,characterData:true,...(k==="#opts"?{attributes:true,attributeFilter:["style"]}:{})}));
-  addEventListener("resize",fit);
+  const mo=new MutationObserver(()=>requestAnimationFrame(fitQ));
+  ["#qtext","#opts","#aids","#clue"].forEach(k=>mo.observe($(k),{childList:true,subtree:true,characterData:true}));
 }
 /* ==================== شاشة كاملة ==================== */
 (function(){
@@ -11916,7 +11953,7 @@ function startLook(sec){
       if(!held)look-=dt;
       const k=Math.max(0,Math.ceil(look/1000));G.look=k;
       if(k!==shown){shown=k;
-        if(own)setTurnbar(turnText(false)+(k?` · <span style="color:var(--gold-lit)">👀 الوقت بعد ${ar(k)}</span>`:""));
+        if(own)setTurnbar(turnText(false)+(k?` <span class="look" style="color:var(--gold-lit)">· 👀 الوقت بعد ${ar(k)}</span>`:""));
         if(!k){G.qStart=performance.now();resumeTimer();}}
     }else if(!held&&(tRAF||G.noTimer))guard-=dt;
     const left=G.look+Math.max(0,Math.ceil(guard/1000));
@@ -12021,19 +12058,22 @@ function renderQ(){
   idleTimer(qTime(q));
   G.busy=false;
 }
-/* تصغير الخطّ حتى لا يدخل السؤال على الإجابات */
+/* ملاءمة السؤال للشاشة: تُضيَّق المسافات أولاً، ثم يصغر الخط درجةً درجة ولا ينزل عن حدّ مقروء */
 function fitQ(){
-  const scr=$("#s-q");if(!scr.classList.contains("on"))return;
-  const qt=$("#qtext"),opts=$$("#opts .opt");
-  const cs=getComputedStyle(scr);
-  const avail=scr.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const vis=()=>[...scr.children].filter(e=>!e.classList.contains("qtop")&&getComputedStyle(e).display!=="none");
-  const h=()=>{const v=vis();if(!v.length)return 0;return v[v.length-1].getBoundingClientRect().bottom-v[0].getBoundingClientRect().top;};
-  let fs=parseFloat(getComputedStyle(qt).fontSize),os=opts.length&&opts[0].offsetParent?parseFloat(getComputedStyle(opts[0]).fontSize):0,g=0;
-  while(h()>avail-6&&g++<18){
-    fs=Math.max(13,fs*.93);qt.style.fontSize=fs.toFixed(1)+"px";
-    if(os){os=Math.max(12,os*.95);opts.forEach(o=>o.style.fontSize=os.toFixed(1)+"px");}
+  const sq=$("#s-q");
+  if(!sq.classList.contains("on")||!(G.phase==="reading"||G.phase==="answer"))return;
+  const qt=$("#qtext"),ops=$$("#opts .opt"),over=()=>sq.scrollHeight>sq.clientHeight+2;
+  sq.classList.add("nomo");sq.classList.remove("tight");
+  qt.style.fontSize="";ops.forEach(o=>o.style.fontSize="");
+  if(over()){
+    sq.classList.add("tight");
+    const px=e=>parseFloat(getComputedStyle(e).fontSize),q0=px(qt),o0=ops.length?px(ops[0]):0;
+    for(let k=.96;k>.6&&over();k-=.04){
+      qt.style.fontSize=Math.max(Math.min(q0,16),q0*k).toFixed(1)+"px";
+      ops.forEach(o=>o.style.fontSize=Math.max(Math.min(o0,14),o0*k).toFixed(1)+"px");
+    }
   }
+  void sq.offsetHeight;sq.classList.remove("nomo");
 }
 function markActive(){
   $$(".pl").forEach(e=>e.classList.remove("active"));
@@ -12060,7 +12100,6 @@ function showOpts(){
   if(G.phase!=="reading"||!G.q)return;
   G.phase="answer";G.look=0;G.snGuard=SN_GUARD;S.buzz();
   $("#btn-show").style.display="none";$("#opts").style.display="";$("#s-q").classList.add("open");
-  $$("#opts .opt").forEach(o=>o.style.fontSize="");$("#qtext").style.fontSize="";
   if(G.freeHint&&G.q.k&&!G.solo&&!G.tb&&!G.fin&&!G.risk){
     G.hinted=true;const box=$("#clue");box.textContent="تلميحة مجانية من العجلة: "+G.q.k;box.className="clue on";
   }
@@ -12935,7 +12974,7 @@ function buildGuide(host){
       const els=[...d.querySelectorAll(".gd-step")],draw=()=>els.forEach((e,i)=>e.classList.toggle("on",i===k));
       d.querySelector("button").onclick=()=>{k=(k+1)%4;draw();};draw();}},
    {i:"🆘",tab:"المساعدات",h:"مساعدات تُنقص النقاط",pts:["لكل فريق مساعدة من كل نوع","تتجدّد كل خمس جولات","المضاعِفات لا تجتمع: يُحتسب أعلاها"],
-    demo(d){const A=[["🔄","بدّل السؤال","سؤال آخر بدله (قبل أي مساعدة أخرى) · −٥٠ ← تربح ٥٠"],["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
+    demo(d){const A=[["⏸️","إيقاف الوقت","يوقف الوقت · −٢٠ ← تربح ٨٠"],["🔄","بدّل السؤال","سؤال آخر بدله (قبل أي مساعدة أخرى) · −٥٠ ← تربح ٥٠"],["✂️","حذف","يحذف إجابتين (في ٣ خيارات: إجابة) · −٥٠ ← تربح ٥٠"],["💡","تلميحة","تلميحة +١٠ ثوانٍ · −٧٠ ← تربح ٣٠"],["✖️","مضاعفة","صح = ٢٠٠ · خطأ = −٥٠"]];
       d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]} ${a[1]}</button>`).join("")}</div><div class="gd-out">اضغط على مساعدة</div>`;
       d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][2];};}},
    {i:"🕵️",tab:"السرقة",h:"اسرق سؤال غيرك",pts:["السؤال محميّ 🛡️ أول ٣ ثوانٍ من بداية الوقت","ثم زرّ 🎯 عند اسم فريقك — قبل أن يجيب صاحب الدور","بعد السرقة: لا مساعدات"],
@@ -13843,8 +13882,7 @@ function ctlCards(){
 }
 function ctlQView(){
   const s=MPC.s,q=s.q,P=s.teams,T=MPC.team,ph=s.ph,live=ph==="reading"||ph==="answer";
-  let h=`<div class="cmeta">${esc(q.r)} · ${esc(q.c)}</div><div class="cturn">${esc(q.tb)}</div>`
-    +`<div class="cline"><span class="cdif">${esc(q.d)}</span>${live?`<span class="ctime" id="ct-t"></span>`:""}</div>`
+  let h=`<div class="chead"><div><div class="cmeta">${esc(q.r)} · ${esc(q.c)} · ${esc(q.d)}</div><div class="cturn">${esc(q.tb)}</div></div>${live?`<span class="ctime" id="ct-t"></span>`:""}</div>`
     +`<div class="cqt">${esc(q.t)}</div>`+(q.h?`<div class="chint">${esc(q.h)}</div>`:"");
   if(ph==="reading")return h+(ctlMine(s.turn)?cb("show","اعرض الإجابات ▶"):`<div class="cnote">يقرأ ${tchip(P[s.turn])} السؤال… وتظهر الإجابات بعد قليل</div>`)+ctlCards();
   const my=ctlMine(s.by),can=ph==="answer"&&my&&!s.sp;
