@@ -444,6 +444,9 @@ html[data-theme="light"] .rules{background:rgba(255,255,255,.6)}
 /* ================= الإصدار ١٢ ================= */
 .btn.small{font-size:1.05rem;padding:.5rem 1.2rem}
 .btn.warn{border-color:var(--red-lit)!important;color:var(--red-lit)!important}
+#wwho{text-align:center;text-wrap:balance}
+.svinfo{max-width:34rem;margin:1.5rem 1rem 1.1rem;text-align:center;text-wrap:balance;color:var(--bone-dim);font-size:1.05rem;line-height:1.6}
+.svinfo[hidden]{display:none}
 .bankline{display:flex;gap:.7rem;align-items:center;margin-top:1.1rem;flex-wrap:wrap;justify-content:center}
 #bank-left{font-size:1.1rem;color:var(--bone-dim);font-weight:700}
 #bank-left b{color:var(--gold-lit)}
@@ -1409,6 +1412,8 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
     </div>
   </div>
   <div class="rule"></div>
+  <button class="btn" id="btn-resume" type="button" hidden>▶ أكمل المباراة</button>
+  <p class="svinfo" id="sv-info" hidden></p>
   <button class="btn" id="btn-start">ابدأ اللعب</button>
   <div class="bankline">
     <button class="btn ghost small themebtn" type="button">داكن</button>
@@ -11631,6 +11636,57 @@ const G={players:[],n:4,target:SET.target,cap:35,idx:0,turn:0,q:null,reached:fal
   ptr:0,firstNo:0,lastNo:0,shown:0,
   cmul:1,freeHint:false,xtime:0,steal:false,locked:false,short:false,sn:null};
 
+/* ==================== 💾 الحفظ التلقائي ====================
+   تُحفظ المباراة عند نقاط آمنة، فإن أُغلقت الصفحة أو حُدّثت أكملت من آخرها:
+   round بداية دور · q سؤال معروض (يُعاد من أوله) · fall عجلة العقوبة · rev احتُسبت النتيجة ·
+   board الترتيب · final اختيار الختام · bet الرهان · fin سؤال الختام · frev كشف الرهانات · tb سؤال الحسم */
+const K_SAVE=KP+".save.v1",SAVE_DAYS=7;
+const SAVE_KEYS=["players","n","target","cap","idx","turn","reached","risk","spent","qAids","cmul","cmulSrc","freeHint","xtime","steal",
+  "locked","short","tb","fin","finDone","finLog","leadChanges","wheelLog","catchCount","aidCount","ptr","firstNo","lastNo","shown","lastCat",
+  "pendingBanner","pend","forceIdx","aidSnap"];
+let SV=(()=>{const d=store.get(K_SAVE,null);
+  return d&&d.g&&Array.isArray(d.g.players)&&d.g.players.length>1&&Date.now()-d.at<SAVE_DAYS*864e5?d:null;})();
+const saveWrite=()=>store.set(K_SAVE,SV);
+function saveGame(st){
+  if(G.solo||!G.running)return;
+  const g={};SAVE_KEYS.forEach(k=>g[k]=G[k]);
+  SV=JSON.parse(JSON.stringify({at:Date.now(),st,g,q:G.q?G.q.id:null,sess:[...G.sess],mode:SET.mode,pts:SET.pts,mp:MP.net?MP.code:""}));
+  saveWrite();
+}
+/* ما يتغيّر بين نقطتي حفظ: الأسماء، وطلبات الحذف والإضافة، والغرفة */
+function saveTouch(){
+  if(!SV||G.solo||!G.running||SV.g.players.length!==G.players.length)return;
+  G.players.forEach((p,i)=>SV.g.players[i].name=p.name);
+  SV.g.pend=G.pend?JSON.parse(JSON.stringify(G.pend)):null;SV.mp=MP.net?MP.code:"";saveWrite();
+}
+function saveClear(){SV=null;try{localStorage.removeItem(K_SAVE);}catch(e){}}
+async function resumeGame(){
+  const d=SV;if(!d||(G.busy&&G.running))return;
+  audio();S.buzz();goFull();
+  SET.mode=d.mode;SET.pts=d.pts;saveSet();
+  [["#set-mode","mode"],["#set-pts","pts"]].forEach(([q,k])=>$$(q+" button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET[k])));applyMode();
+  resetQ();Object.assign(G,JSON.parse(JSON.stringify(d.g)));
+  G.sess=new Set(d.sess);G.q=BANK.find(q=>q.id===d.q)||null;
+  G.solo=false;G.running=true;G.busy=true;G.phase="idle";G.wheelContinue=null;G.cycled=false;
+  if(d.mp){if(!MP.net)sess.set("mh.code",d.mp);mpStart();}
+  show("s-lobby");drawStrip();$("#strip").style.display=/^(board|final|bet|frev)$/.test(d.st)?"none":"";
+  await banner("أهلاً بعودتكم","نكمل من الجولة "+ar(Math.floor(Math.max(0,G.idx-(d.st==="board"?1:0))/G.n)+1),"green",1500);
+  const p=G.players[G.turn];
+  switch(d.st){
+    case "q":if(!G.q)G.q=pickQ();show("s-q");renderQ();return startTurn();
+    case "fall":if(G.q){show("s-q");renderQ();G.phase="done";G.busy=true;}
+      G.lastWheel=await spinWheel("risk",p);     // العقوبة لا تسقط بتحديث الصفحة
+    case "rev":G.phase="rev";G.busy=false;return advance();
+    case "board":return showBoard();
+    case "final":return showFinalChoice();
+    case "bet":return betTurn();
+    case "fin":return finTurn();
+    case "frev":return finReveal();
+    case "tb":return tbTurn();
+  }
+  return nextRound();
+}
+
 function freshStats(){return {score:0,streak:0,best:0,right:0,wrong:0,timeouts:0,saved:0,survived:0,fell:0,
   aids:freshAids(),slow:false,half:false,catchOn:false,catchUsed:0,catchSpins:0,fastest:null,slowest:null,aidsUsed:0,
   ansTime:0,ansN:0,maxDef:0,bigGain:0,catStat:{},out:false,snN:0,snOk:0,
@@ -11687,6 +11743,12 @@ if(window.ResizeObserver){
 /* ==================== الرئيسية: رصيد البنك ==================== */
 function updateHome(){
   const left=BANK.length-USED.size;
+  const b=$("#btn-start"),on=!!SV;
+  $("#btn-resume").hidden=$("#sv-info").hidden=!on;
+  b.classList.toggle("ghost",on);b.textContent=on?"لعبة جديدة":"ابدأ اللعب";
+  if(on){const g=SV.g,r=Math.floor(Math.max(0,g.idx-(SV.st==="board"?1:0))/g.n)+1;
+    $("#sv-info").textContent="الجولة "+ar(r)+" · "+g.players.map(p=>p.name).join("، ")+" · حُفظت "+
+      new Date(SV.at).toLocaleString("ar-SA-u-ca-gregory",{weekday:"long",hour:"numeric",minute:"2-digit"});}
   $("#bank-left").innerHTML=`السؤال التالي: رقم <b>${ar(SET.next+1)}</b> من ${ar(BANK.length)} · لم يُعرض بعد: <b>${ar(left)}</b>`;
 }
 let resetArm=0;
@@ -12083,7 +12145,7 @@ async function useAid(id){
     stopTimer();G.phase="idle";G.busy=true;
     G.spent+=a.cost;G.hinted=false;G.killed=[];S.aid();
     await nextQ();
-    renderQ();startTurn();G.aidSnap=snap;      // ليعود الرصيد كاملاً لو بدّله المقدّم من الإعدادات
+    renderQ();startTurn();G.aidSnap=snap;saveGame("q");      // ليعود الرصيد كاملاً لو بدّله المقدّم من الإعدادات
     toast(`${a.icon} سؤال جديد<small>−${ar(a.cost)} · قيمته الآن ${ar(BASE-a.cost)}</small>`,1100);
     return;
   }
@@ -12187,6 +12249,7 @@ function startTurn(){
   setTurnbar(turnText(true));
   idleTimer(qTime(G.q));
   requestAnimationFrame(fitQ);
+  saveGame("q");
 }
 function showOpts(){
   if(G.phase!=="reading"||!G.q)return;
@@ -12216,6 +12279,7 @@ async function riskFall(p){
     await banner("🛡️ الحصانة",p.name+" محميّ — لا تدور عليه عجلة العقبة هذه المرّة","green",2000);
     return;
   }
+  saveGame("fall");
   const s=await spinWheel("risk",p);G.lastWheel=s;
 }
 function onTimeout(){
@@ -12671,7 +12735,7 @@ function spinWheel(kind,p){
 
 /* ==================== الكشف ==================== */
 function reveal(pi,ok,chosen,info){
-  stopTimer();const q=G.q;G.lastOk=ok;
+  stopTimer();const q=G.q;G.lastOk=ok;saveGame("rev");
   $("#aids").style.display="none";
   $$("#opts .opt").forEach((el,j)=>{
     el.classList.remove("dim","killed");
@@ -12740,7 +12804,7 @@ async function nextQ(){           // يختار السؤال وينبّه عند
   if(G.cycled){G.cycled=false;await banner("اكتملت أسئلة البنك","عُرضت كل الأسئلة — بدأت دورة جديدة من أولها","green",2300);}
 }
 async function nextRound(){
-  resetQ();
+  resetQ();saveGame("round");
   G.turn=G.idx%G.n;
   const r=Math.floor(G.idx/G.n),rr=r+1;          // rr: رقم الجولة الحالية
   if(r>0&&G.idx%G.n===0&&r%AID_RESET===0&&F("aids")){
@@ -12811,6 +12875,7 @@ async function advance(){
   nextRound();
 }
 function showBoard(){
+  saveGame("board");
   const order=[...G.players].sort((a,b)=>b.score-a.score);
   $("#boardk").textContent=`الترتيب بعد الجولة ${ar(G.idx/G.n)} · الهدف ${ar(G.target)}`;
   const b=$("#board");b.innerHTML="";
@@ -12834,7 +12899,7 @@ async function startTB(top){
   tbTurn();
 }
 async function tbTurn(){
-  resetQ();G.turn=G.tb.alive[G.tb.pos];
+  resetQ();G.turn=G.tb.alive[G.tb.pos];saveGame("tb");
   const p=G.players[G.turn];
   await nextQ();
   await banner(p.icon+" "+p.name,"سؤال الحسم "+ar(G.tb.round),null,1100);
@@ -12902,6 +12967,7 @@ function computeStats(order){
   return T.slice(0,10);
 }
 function winScreen(order,how){
+  saveClear();                                     // انتهت المباراة: لا شيء يُكمَل
   const w=order[0];
   $("#winname").innerHTML=`<span class="wic">${w.icon}</span> ${esc(w.name)}`;
   $("#wink").textContent=how==="tb"?"فاز بسؤال الحسم":how==="bet"?"بطل الليلة — بعد رهان الختام":"بطل الليلة";
@@ -12981,7 +13047,7 @@ function spaceAct(){
   const cur=curScr();
   if($("#wheel").classList.contains("on")){if(G.wheelContinue)G.wheelContinue();return;}
   if($("#banner").classList.contains("on")||snOpen())return;
-  if(cur==="s-home")startFlow();
+  if(cur==="s-home")SV?resumeGame():startFlow();
   else if(cur==="s-q"&&G.phase==="reading")showOpts();
   else if(cur==="s-bet"&&G.betPhase==="gate")betReveal();
   else if(cur==="s-betrev")$("#btn-betwin").click();
@@ -13222,6 +13288,7 @@ const BET_OPTS=[[0,"لا شيء"],[.25,"الربع"],[.5,"النصف"],[.75,"ث�
 const BET_FLOOR=200;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function showFinalChoice(){
+  saveGame("final");
   $("#strip").style.display="none";
   const fb=$("#fboard");fb.innerHTML="";
   if(SET.pts==="round"){
@@ -13241,7 +13308,7 @@ async function startFinal(){
   betTurn();
 }
 function betTurn(){
-  const f=G.fin,p=G.players[f.order[f.pos]];G.turn=p.i;
+  const f=G.fin,p=G.players[f.order[f.pos]];G.turn=p.i;saveGame("bet");
   $("#bet-who").innerHTML=`${p.icon} <span style="color:${p.color}">${esc(p.name)}</span>`;
   $("#bet-gate").style.display="";$("#bet-pick").style.display="none";$("#bet-done").style.display="none";
   $("#bet-mp").textContent=mpCount(p.i)?"📱 أو سجّلوا رهانكم من جوالكم سرّاً، ولا يظهر هنا":"";
@@ -13271,7 +13338,7 @@ async function startFinalQs(){
   finTurn();
 }
 async function finTurn(){
-  resetQ();const f=G.fin;G.turn=f.order[f.pos];
+  resetQ();const f=G.fin;G.turn=f.order[f.pos];saveGame("fin");
   const p=G.players[G.turn];
   drawStrip();$("#strip").style.display="";
   await nextQ();
@@ -13280,7 +13347,7 @@ async function finTurn(){
 }
 function finNext(){const f=G.fin;f.pos++;if(f.pos<f.order.length)return finTurn();finReveal();}
 async function finReveal(){
-  const f=G.fin;$("#strip").style.display="none";
+  const f=G.fin;$("#strip").style.display="none";saveGame("frev");
   const list=$("#betrev");list.innerHTML="";$("#btn-betwin").style.visibility="hidden";
   const rows=[...G.players].sort((a,b)=>f.pre[a.i]-f.pre[b.i]);     // من الأقل نقاطاً إلى الأعلى
   show("s-betrev");
@@ -13316,7 +13383,7 @@ function devRestart(){
   const b=$("#dev-restart");
   if(Date.now()-restartArm>3500){restartArm=Date.now();b.textContent="اضغط مرة أخرى للتأكيد";b.classList.add("warn");S.tick();
     setTimeout(()=>{if(Date.now()-restartArm>=3400){b.textContent="↩️ البدء من جديد";b.classList.remove("warn");}},3600);return;}
-  restartArm=0;b.textContent="↩️ البدء من جديد";b.classList.remove("warn");
+  saveClear();restartArm=0;b.textContent="↩️ البدء من جديد";b.classList.remove("warn");
   stopTimer();
   // السؤال المعروض الآن لم يُلعب: نعيده إلى البنك
   if(G.q&&(G.phase==="reading"||G.phase==="answer")){
@@ -13436,7 +13503,7 @@ function mgrDraw(){
     const gone=pd.del.includes(p.i);
     const d=document.createElement("div");d.className="mgr"+(gone?" del":"");d.style.color=p.color;
     d.innerHTML=`<span>${p.icon}</span><input value="${esc(p.name)}" maxlength="16" aria-label="اسم ${esc(p.name)}"><button type="button" class="nb">${gone?"↩️":"🗑"}</button>`;
-    d.querySelector("input").onchange=e=>{const v=e.target.value.trim();if(v){p.name=v;drawStrip();}else e.target.value=p.name;};
+    d.querySelector("input").onchange=e=>{const v=e.target.value.trim();if(v){p.name=v;drawStrip();saveTouch();}else e.target.value=p.name;};
     d.querySelector("button").onclick=()=>{
       if(lock)return;
       if(gone)pd.del=pd.del.filter(x=>x!==p.i);
@@ -13465,7 +13532,7 @@ function mgrDraw(){
 }
 function mgrCommit(){
   if($("#s-board").classList.contains("on")&&G.idx%G.n===0&&G.pend&&(G.pend.del.length||G.pend.add.length)){applyPending();showBoard();}
-  mgrDraw();
+  mgrDraw();saveTouch();
 }
 function applyPending(){
   const pd=G.pend;if(!pd||!(pd.del.length||pd.add.length))return;
@@ -13506,6 +13573,7 @@ $("#mgr-pk").onclick=()=>pickName("",n=>{$("#mgr-in").value=n;});
 /* ==================== الأزرار ==================== */
 function startFlow(){audio();S.buzz();G.solo=false;show("s-count");}
 $("#btn-start").onclick=startFlow;
+$("#btn-resume").onclick=resumeGame;
 $("#btn-set").onclick=()=>{S.tick();updateHome();$("#setmodal").hidden=false;};
 $("#set-x").onclick=()=>{$("#setmodal").hidden=true;};
 $("#setmodal").onclick=e=>{if(e.target.id==="setmodal")$("#setmodal").hidden=true;};
@@ -13515,7 +13583,7 @@ function goFull(){try{const el=document.documentElement,on=document.fullscreenEl
   if(!on&&(el.requestFullscreen||el.webkitRequestFullscreen)){const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(e){}}
 $("#btn-go").onclick=()=>{
   if(G.busy&&G.running)return;
-  goFull();
+  saveClear();goFull();
   readStartNo();
   audio();G.solo=false;G.tb=null;G.idx=0;G.turn=0;G.running=true;G.busy=true;G.reached=false;G.pendingBanner=null;
   G.pend=null;G.cap=CAPS[G.target]||35;G.leadChanges=0;G.aidCount={};G.wheelLog=[];G.catchCount=0;
@@ -13650,6 +13718,7 @@ function mpStart(){
   const T=mpTopic(MP.code);
   MP.net=netOpen([T+"/c",T+"/s"],mpGot,up=>{MP.up=up;mpUI();});
   if(!MP.iv)MP.iv=setInterval(mpTick,200);
+  saveTouch();
   mpUI();setTimeout(mpUI,8500);
 }
 function mpRestart(code){if(MP.net)MP.net.close();MP.net=null;MP.cl.clear();MP.qrFor="";sess.set("mh.code",code||rid(4));mpStart();mpPeople();}
@@ -13682,7 +13751,7 @@ function mpAct(c,m){
   const wheel=$("#wheel").classList.contains("on"),bn=$("#banner").classList.contains("on");
   switch(m.a){
     case "rename":{const nm=String(v||"").trim().slice(0,16);
-      if(nm&&T!=null&&P[T]){P[T].name=nm;const inp=$("#tn"+T);if(inp)inp.value=nm;mpPeople();MP.force=true;}break;}
+      if(nm&&T!=null&&P[T]){P[T].name=nm;const inp=$("#tn"+T);if(inp)inp.value=nm;saveTouch();mpPeople();MP.force=true;}break;}
     case "show":if(scr==="s-q"&&!bn&&!wheel&&G.phase==="reading"&&its(G.turn)&&!snOpen())showOpts();break;
     case "opt":if(scr==="s-q"&&G.phase==="answer"&&!snOpen()&&Number.isInteger(v)&&v>=0&&v<G.map.length
       &&its(G.sn&&G.sn.stage==="steal"?G.sn.by:G.turn))pressOpt(v);break;
