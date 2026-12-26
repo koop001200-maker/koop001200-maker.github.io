@@ -1295,6 +1295,36 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   #s-q .aid :is(.ap,.aw,.ak){font-size:9.5px}
   #s-q .clue.on,#s-q.tight .clue.on{font-size:12px}
 }
+/* الجهاز اللوحي بالعرض: ارتفاعه أكبر من التلفاز، فيكبر الخط والأزرار معه */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:8/5) and (min-height:600px){
+  html:not(.ctlm){font-size:clamp(9px,min(1.36vw,2.06vh),25px)}
+  #s-q .aid,.snx{min-height:2.7rem}
+  .qtop .pill{font-size:.84rem;padding-inline:.6rem}
+  .qtop .pills{flex-wrap:nowrap;gap:.35rem;flex-shrink:0}
+  .qtop #turnbar{flex-basis:0;font-size:1.2rem}
+  #s-q .aid.off .ap{display:none}
+  .snx{min-width:2.7rem}
+  #s-q .aids{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;width:min(94vw,74rem);margin-inline:auto}
+  #s-q .aid{flex-wrap:wrap;justify-content:center;gap:.1rem .35rem;padding:.3rem .2rem;line-height:1.3}
+  #s-q .aid .an{white-space:nowrap}
+  #s-q .aid :is(.ap,.aw){margin:0}
+  .aid .aw,.dnote,.dbox h4 small,.feat b{font-size:max(.8rem,11px)}
+}
+/* الجهاز اللوحي بالطول: المساعدات الخمس في صف واحد والثمن تحت الاسم */
+@media (max-aspect-ratio:1/1) and (min-width:700px){
+  #s-q .aids{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+  #s-q .aid{flex-wrap:wrap;justify-content:center;gap:.1rem .25rem;padding:.35rem .2rem;line-height:1.3;min-height:3rem}
+  #s-q .aid .an{font-size:.85rem;white-space:nowrap}
+  #s-q .aid .ai{font-size:.95rem}
+  #s-q .aid :is(.ap,.aw){flex:0 0 auto;margin:0;font-size:.7rem}
+  #s-q .aid.off .ap{display:none}
+  .dteam{flex-wrap:nowrap;gap:.3rem}
+  .dteam button{min-width:0;flex:0 0 auto;padding-inline:.45rem;font-size:.85rem}
+  .dteam .dn{flex-basis:4rem}
+  .dteam .ds{min-width:2.6rem;font-size:1.1rem}
+  .dteam input.numin{width:3.6rem}
+}
+.h2,.h3,.answer,.expl{text-wrap:balance}
 /* أثناء القياس: بلا حركة انتقال، وإلا قيس الحجم في منتصفها فتذبذب التنسيق */
 #s-q.nomo,#s-q.nomo *{transition:none!important}
 #s-q .opt{transition-property:background-color,border-color,color,opacity,transform,box-shadow,filter}
@@ -11999,7 +12029,7 @@ function startLook(sec){
       if(!held)look-=dt;
       const k=Math.max(0,Math.ceil(look/1000));G.look=k;
       if(k!==shown){shown=k;
-        if(own)setTurnbar(turnText(false)+(k?` <span class="look" style="color:var(--gold-lit)">· 👀 الوقت بعد ${ar(k)}</span>`:""));
+        if(own)setTurnbar(turnText(false)+(k?` <span class="look" style="color:var(--gold-lit)">👀 الوقت بعد ${ar(k)}</span>`:""));
         if(!k){G.qStart=performance.now();resumeTimer();}}
     }else if(!held&&(tRAF||G.noTimer))guard-=dt;
     const left=G.look+Math.max(0,Math.ceil(guard/1000));
