@@ -1249,6 +1249,52 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
   #s-q .aid .ap,#s-q .aid .aw{flex:0 0 auto;font-size:.68rem;margin:0}
   #s-q .aid.off .ap{display:none}
 }
+/* الوضع الفاتح: الأخضر والأحمر الفاتحان لا يُقرآن على خلفية فاتحة، فيُغمَّقان */
+html[data-theme="light"] :is(.chip.solo small,.rl b.gold,.wres.good,.dteam button.p,.timer.x span,.timer.x.live span,.tdev,.feat.on b,.timer.paused span,.timer.frozen span,.timer.inf span,#dev-time button.on){color:#0E7A52}
+html[data-theme="light"] .devnote{color:#0E7A52!important}
+html[data-theme="light"] :is(.timer.paused,.timer.frozen,.timer.inf,.timer.x) .bar{stroke:#0E7A52}
+html[data-theme="light"] :is(.dteam button.m,.feat:not(.on) b){color:#A8291C}
+html[data-theme="light"] .timer .trk{stroke:rgba(20,35,29,.12)}
+html[data-theme="light"] .src{color:#7A5D0C}
+html[data-theme="light"] .avatar{color:#14231D}
+html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(--pc,currentColor) 62%,#14231D)!important}
+/* النوافذ: تحت زر الشاشة الكاملة لا خلفه، وعنوانها وزر إغلاقها ثابتان عند التمرير */
+.dhead{position:sticky;top:0;z-index:3;background:inherit}
+.dhead::before{content:"";position:absolute;inset:-1.6rem -1.6rem 0;background:inherit;z-index:-1}
+@media (max-aspect-ratio:1/1){
+  #help,#bk,#dev,#mp,#snpick{padding-top:3.4rem;padding-bottom:.6rem}
+  #help .dbox,#bk .dbox,#dev .dbox,#mp .dbox,#mp .mpbox,#snpick .dbox{max-height:100%}
+}
+#mgr-note{font-size:.95rem;line-height:1.6;margin:0;text-align:center}
+.npp:not(.wide)>.seg{display:flex}
+.npp:not(.wide)>.seg button{flex:1}
+.dnote{margin-top:.55rem}
+#toast{top:11%}
+/* أصغر النصوص: حدّ أدنى مقروء على الجوال */
+.cch small,.seg small{font-size:max(.75em,10px)}
+.mgr .tag,#mgr-note{font-size:max(.9rem,10.5px)}
+@media (max-aspect-ratio:1/1){
+  .qtop .pill{font-size:max(.78rem,10px)}
+  .dnote,.dbox h4 small,.feat b{font-size:max(.85rem,11px)}
+  #s-q .aid .an{font-size:max(.8rem,10.4px)}
+  #s-q .aid :is(.ap,.aw){font-size:max(.7rem,9.6px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){
+  .btn.ghost,.kicker,.hint,.seg button,.nb,.setl,.numin,#bank-left,.setbtn .fsum,.fold .fsum,.mpst,.mpt,.mpurl,.mpsteps,.tno,.gd-tab,.gd-b,.guide li,.hnote,.dnote,.bkref,.src,
+  .expl,.dbox h4,.dteam button,.dteam .dn,.rl,.lbh,.lbe,.fk,#mp-renew,#btn-book,.feat,.mgr input,.mgadd input,.cch,#set-special,.drow,#dev-of,#dev-ok,#s-final .rl,#s-solo .lbh,#s-solo .lbe,#lobby-devtime,.mproom .mpst,#s-rev .expl{font-size:max(1rem,11px)}
+  .chip small,.mpt small,.dbox h4 small,.feat b,.seg small,#s-final button small,#s-solo .seg small{font-size:10px}
+  .bktext{font-size:12.5px}
+  .gd-big{display:none}
+  .gd-card{gap:.35rem}
+  .gd-tabs .gd-tab{padding:.2rem .55rem}
+  .gd-nav{position:sticky;bottom:0;z-index:2}
+  .gd-nav .gd-b{background:#7A5D0C;color:#FFF8E3}
+  .rl b,.mpsteps b,.guide li b,#bank-left b{font-size:inherit}
+  #s-q .pill{font-size:10px}
+  #s-q .aid .an{font-size:10.5px}
+  #s-q .aid :is(.ap,.aw,.ak){font-size:9.5px}
+  #s-q .clue.on,#s-q.tight .clue.on{font-size:12px}
+}
 /* أثناء القياس: بلا حركة انتقال، وإلا قيس الحجم في منتصفها فتذبذب التنسيق */
 #s-q.nomo,#s-q.nomo *{transition:none!important}
 #s-q .opt{transition-property:background-color,border-color,color,opacity,transform,box-shadow,filter}
