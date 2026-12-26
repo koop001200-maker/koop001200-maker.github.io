@@ -26,7 +26,7 @@
   --arch: 46% 46% 6px 6px / 34% 34% 6px 6px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{font-size:clamp(9px,min(1.16vw,2.06vh),25px)}   /* يتّسع مع العرض والارتفاع معاً: يملأ الشاشة بلا تكبير أو تصغير */
+html{font-size:clamp(9px,min(1.16vw,2.06vh),60px)}   /* يتّسع مع العرض والارتفاع معاً: يملأ الشاشة بلا تكبير أو تصغير */
 body{
   font-family:"Tajawal","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;
   background:var(--ink); color:var(--bone);
@@ -1239,8 +1239,8 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
   #s-q.tight .opt{min-height:2.8rem;padding-block:.25rem}
   #s-q.tight .opts{gap:.4rem}
 }
-/* الجوال الصغير: المساعدات في صفّين، والثمن تحت الاسم */
-@media (max-aspect-ratio:1/1) and (max-width:374px){
+/* الجوال: المساعدات في صفّين، والثمن تحت الاسم */
+@media (max-aspect-ratio:1/1) and (max-width:699px){
   #s-q .aids{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
   #s-q .aid{grid-column:span 2;flex-wrap:wrap;justify-content:center;gap:0 .2rem;padding:.2rem .1rem;line-height:1.25}
   #s-q .aid:nth-child(n+4){grid-column:span 3}
@@ -1297,18 +1297,25 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
 }
 /* الجهاز اللوحي بالعرض: ارتفاعه أكبر من التلفاز، فيكبر الخط والأزرار معه */
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:8/5) and (min-height:600px){
-  html:not(.ctlm){font-size:clamp(9px,min(1.36vw,2.06vh),25px)}
+  html:not(.ctlm){font-size:clamp(9px,min(1.36vw,2.06vh),60px)}
   #s-q .aid,.snx{min-height:2.7rem}
   .qtop .pill{font-size:.84rem;padding-inline:.6rem}
   .qtop .pills{flex-wrap:nowrap;gap:.35rem;flex-shrink:0}
   .qtop #turnbar{flex-basis:0;font-size:1.2rem}
   #s-q .aid.off .ap{display:none}
   .snx{min-width:2.7rem}
+  .aid .aw,.dnote,.dbox h4 small,.feat b{font-size:max(.8rem,11px)}
+}
+/* كل الشاشات العريضة (تلفاز، لابتوب، لوحي): المساعدات الخمس في صف ثابت لا ينكسر */
+@media (min-aspect-ratio:1/1) and (min-height:481px){
   #s-q .aids{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;width:min(94vw,74rem);margin-inline:auto}
   #s-q .aid{flex-wrap:wrap;justify-content:center;gap:.1rem .35rem;padding:.3rem .2rem;line-height:1.3}
   #s-q .aid .an{white-space:nowrap}
   #s-q .aid :is(.ap,.aw){margin:0}
-  .aid .aw,.dnote,.dbox h4 small,.feat b{font-size:max(.8rem,11px)}
+  #s-q .aid.off .ap{display:none}
+  .qtop #turnbar{text-wrap:balance}
+  .qtop:has(#turnbar .stl) #p-cat{display:none}
+  #toast{top:8.5%;padding:.45rem 1.8rem .55rem}
 }
 /* الجهاز اللوحي بالطول: المساعدات الخمس في صف واحد والثمن تحت الاسم */
 @media (max-aspect-ratio:1/1) and (min-width:700px){
@@ -1324,7 +1331,8 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   .dteam .ds{min-width:2.6rem;font-size:1.1rem}
   .dteam input.numin{width:3.6rem}
 }
-.h2,.h3,.answer,.expl{text-wrap:balance}
+.h2,.h3,.answer,.expl,.src{text-wrap:balance;text-align:center}
+#mgr-note{text-align:center}
 /* أثناء القياس: بلا حركة انتقال، وإلا قيس الحجم في منتصفها فتذبذب التنسيق */
 #s-q.nomo,#s-q.nomo *{transition:none!important}
 #s-q .opt{transition-property:background-color,border-color,color,opacity,transform,box-shadow,filter}
@@ -12343,7 +12351,7 @@ async function pickSnatch(t){
   G.sn={by:t.i,stage:"steal",left:G.snLeft,fail:false};
   stopTimer();G.phase="snwait";
   drawStrip();renderAids();showPoints();markActive();S.aid();
-  setTurnbar(`🎯 <b style="color:${t.color}">${t.icon} ${esc(t.name)}</b> يسرق سؤال <b style="color:${o.color}">${esc(o.name)}</b>`);
+  setTurnbar(`🎯 <b style="color:${t.color}">${t.icon} ${esc(t.name)}</b> <span class="stl">يسرق سؤال</span> <b style="color:${o.color}">${esc(o.name.replace(/^فريق /,""))}</b>`);
   await banner("🎯 سرقة!",t.name+" يسرق سؤال "+o.name,"red",1400);
   G.phase="answer";G.qStart=performance.now();
   renderAids();
