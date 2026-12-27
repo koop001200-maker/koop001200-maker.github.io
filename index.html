@@ -1505,6 +1505,8 @@ html[data-theme="light"] #wheel{background:#F6F2E7}
   <div class="npk" id="setmodal" hidden><div class="npp wide"><div class="nph"><b>⚙️ الإعدادات</b><button type="button" class="npx" id="set-x" aria-label="إغلاق">✕</button></div>
   <div class="bankbox"><span id="bank-left">—</span><button class="btn ghost small" id="btn-bankreset" type="button">إعادة ضبط الأسئلة</button></div>
   <div class="settings">
+    <div class="setrow"><span class="setl">حجم الخط</span>
+      <div class="seg fsize" id="set-font"></div></div>
     <div class="setrow"><span class="setl">عدد الخيارات</span>
       <div class="seg" id="set-nopt">
         <button type="button" data-v="4">أربعة خيارات</button>
@@ -1803,6 +1805,8 @@ html[data-theme="light"] #wheel{background:#F6F2E7}
           <button type="button" data-v="inf">⏸ بلا وقت</button>
         </div>
         <small class="dnote">«بلا وقت»: لا عدّاد ولا انتهاء وقت، وتتعطّل مساعدة إيقاف الوقت.</small></section>
+      <section><h4>حجم الخط <small>يكبر بقدر ما تتّسع الشاشة بلا تمرير</small></h4>
+        <div class="seg fsize" id="dev-font"></div></section>
       <section><h4>عدد الخيارات <small>يُحفظ للألعاب القادمة · يُطبَّق من السؤال التالي</small></h4>
         <div class="seg" id="dev-nopt">
           <button type="button" data-v="4">٤ خيارات</button>
@@ -13969,7 +13973,7 @@ const S={
 /* ==================== الكونفيتي ==================== */
 const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],craf=null;
 function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}
-addEventListener("resize",()=>{sizeCv();if($("#s-q").classList.contains("on"))fitQ();});sizeCv();
+addEventListener("resize",()=>{sizeCv();fitQ();fitRev();});sizeCv();
 function burst(n=140,cols=["#F2D57E","#C9A227","#1FA173","#F4EFE1"]){
   if(document.documentElement.classList.contains("lite"))n=Math.min(n,35);
   for(let i=0;i<n;i++)parts.push({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35+Math.random()*60,
@@ -14579,22 +14583,32 @@ function renderQ(){
   idleTimer(qTime(q));
   G.busy=false;
 }
-/* ملاءمة السؤال للشاشة: تُضيَّق المسافات أولاً، ثم يصغر الخط درجةً درجة ولا ينزل عن حدّ مقروء */
+/* ملاءمة السؤال للشاشة: يكبر الخط بحسب اختيار «حجم الخط» ما دامت الشاشة تتّسع له بلا تمرير،
+   وإن ضاقت تُضيَّق المسافات ثم يصغر الخط درجةً درجة ولا ينزل عن حدّ مقروء */
+const FONT_SIZES=[[1,"عادي"],[1.15,"كبير"],[1.3,"أكبر"]];
+if(!FONT_SIZES.some(f=>f[0]===SET.font))SET.font=1;
+function fitText(box,els){
+  const over=()=>box.scrollHeight>box.clientHeight+2,wide=()=>els.some(e=>e.scrollWidth>e.clientWidth+2);
+  box.classList.add("nomo");box.classList.remove("tight");
+  els.forEach(e=>e.style.fontSize="");
+  const measure=()=>els.map(e=>parseFloat(getComputedStyle(e).fontSize));
+  let base=measure();
+  const set=k=>els.forEach((e,i)=>e.style.fontSize=k===1?"":Math.max(Math.min(base[i],i?14:16),base[i]*k).toFixed(1)+"px");
+  const grow=()=>{for(let k=SET.font;k>1.001;k-=.03){set(k);if(!over()&&!wide())return true;}set(1);return false;};
+  if(!grow()&&over()){
+    box.classList.add("tight");base=measure();   // للتضييق أحجامه الخاصة
+    if(!grow())for(let k=.96;k>.6&&over();k-=.04)set(k);
+  }
+  void box.offsetHeight;box.classList.remove("nomo");
+}
 function fitQ(){
   const sq=$("#s-q");
   if(!sq.classList.contains("on")||!(G.phase==="reading"||G.phase==="answer"))return;
-  const qt=$("#qtext"),ops=$$("#opts .opt"),over=()=>sq.scrollHeight>sq.clientHeight+2;
-  sq.classList.add("nomo");sq.classList.remove("tight");
-  qt.style.fontSize="";ops.forEach(o=>o.style.fontSize="");
-  if(over()){
-    sq.classList.add("tight");
-    const px=e=>parseFloat(getComputedStyle(e).fontSize),q0=px(qt),o0=ops.length?px(ops[0]):0;
-    for(let k=.96;k>.6&&over();k-=.04){
-      qt.style.fontSize=Math.max(Math.min(q0,16),q0*k).toFixed(1)+"px";
-      ops.forEach(o=>o.style.fontSize=Math.max(Math.min(o0,14),o0*k).toFixed(1)+"px");
-    }
-  }
-  void sq.offsetHeight;sq.classList.remove("nomo");
+  fitText(sq,[$("#qtext"),...$$("#opts .opt"),$("#clue")]);
+}
+function fitRev(){
+  const box=$("#s-rev");
+  if(box.classList.contains("on"))fitText(box,[$("#ansline"),$("#expl"),$("#src")]);
 }
 function markActive(){
   $$(".pl").forEach(e=>e.classList.remove("active"));
@@ -15157,7 +15171,7 @@ function reveal(pi,ok,chosen,info){
     $("#src").textContent="المصدر: "+q.s;
     G.bkQ=q;$("#btn-book").hidden=!hasBook(q);
     $("#btn-next").innerHTML=(G.solo&&!ok)?"النتيجة":"التالي";
-    G.phase="rev";G.busy=false;
+    G.phase="rev";G.busy=false;fitRev();
   },900);
 }
 
@@ -15813,6 +15827,11 @@ function syncCats(){
     saveSet();syncCats();syncPool();updateHome();syncSetSum();S.tick();
   });
 }
+/* حجم الخط: من الإعدادات أو من خيارات المقدّم أثناء اللعب */
+function syncFont(){$$(".fsize button").forEach(b=>b.classList.toggle("on",+b.dataset.v===SET.font));}
+$$(".fsize").forEach(box=>box.innerHTML=FONT_SIZES.map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join(""));
+$$(".fsize button").forEach(b=>b.onclick=()=>{SET.font=+b.dataset.v;saveSet();syncFont();fitQ();fitRev();S.tick();});
+syncFont();
 /* أرقام المفاتيح على الأزرار (المسافة ومفاتيح المساعدات) */
 function syncKeys(){
   document.body.classList.toggle("nokeys",!SET.keys);
