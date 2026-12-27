@@ -428,7 +428,10 @@ html.paused-bg #bg::before{animation-play-state:paused}
 #s-lobby{gap:1rem}
 #s-lobby,#s-names,#s-count{justify-content:safe center;overflow-y:auto}
 #s-count>*,#s-lobby>*,#s-names>*{flex-shrink:0}
-.lobbybtns{display:flex;gap:.8rem;margin-top:.2rem}
+.lobbybtns{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.4rem;width:min(92vw,42rem)}
+.lobbybtns #btn-go{grid-column:1/-1;font-size:1.6rem}
+.lobbybtns .btn.ghost{width:auto;min-width:0;padding:.7rem .3rem;font-size:1.05rem;justify-content:center;align-items:center}
+.lobbybtns .setbtn .fh{font-size:inherit;color:inherit}
 .rules{width:min(92vw,70rem);display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.8rem;
   padding:1.1rem 1.7rem;border:.14rem solid var(--gold-dim);border-radius:1rem;
   background:rgba(18,107,78,.10);text-align:right;margin-top:.4rem}
@@ -706,7 +709,7 @@ html[data-theme="light"] .numin{background:rgba(255,255,255,.9)}
 .wres.bad{color:var(--red-lit)}.wres.good{color:#8FF0C8}
 #wheel.bonus .wres.good{color:var(--gold-lit)}
 @keyframes wpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
-#wgo{font-size:1.5rem;padding:.7rem 2.2rem}
+#wgo{display:none}
 .wleg{flex-direction:column;align-items:stretch;gap:.25rem;font-size:1rem;max-width:30rem}
 .wleg span{display:flex;align-items:center;gap:.5rem}
 .wleg i{width:.8rem;height:.8rem;border-radius:.2rem;flex:0 0 auto;border:.08rem solid rgba(242,213,126,.6)}
@@ -1163,8 +1166,8 @@ html[data-theme="light"] #wheel .wres.good{color:var(--emerald-lit)}
   #s-names,#s-lobby,#s-count,#s-final,#s-bet,#s-betrev{padding:3.8rem 1.2rem 1.6rem}
   #lengrid{display:flex;flex-wrap:nowrap;gap:.6rem;width:100%;justify-content:center}
   #lengrid .chip{width:auto;flex:1 1 0;max-width:10rem}
-  .lobbybtns{width:100%;gap:.5rem}
-  .lobbybtns .btn{flex:1 1 auto;min-width:0;font-size:1.15rem;padding:.9rem .6rem;white-space:nowrap}
+  .lobbybtns{width:100%;gap:.45rem}
+  .lobbybtns .btn.ghost{font-size:.95rem;white-space:nowrap}
   #s-q{overflow-x:hidden}
   #s-q .arch,#s-q .opts,#s-q .aids{width:100%}
   #s-rev,#s-board{padding:3.8rem 1.2rem calc(var(--sh,8rem) + 1rem)}
@@ -1418,7 +1421,7 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   <div class="bankline">
     <button class="btn ghost small themebtn" type="button">داكن</button>
   </div>
-  <p class="hint"><span class="spk">اضغط <b>مسافة</b> للبدء · </span>شغّل الصوت لتجربة كاملة</p>
+  <p class="hint">شغّل الصوت لتجربة كاملة</p>
 </section>
 
 <!-- ===== 2. عدد الفرق ===== -->
@@ -1465,11 +1468,12 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   <div class="setn devnote" id="lobby-devtime"></div>
   <div class="setn devnote" id="lobby-feats"></div>
   <div class="lobbybtns">
+    <button class="btn" id="btn-go">ابدأ المسابقة</button>
     <button class="btn ghost" data-back="s-names">رجوع</button>
     <button class="btn ghost mpbtn" type="button">📱 الجوالات<span class="mpc"></span></button>
-    <button class="btn" id="btn-go">ابدأ المسابقة</button>
+    <button type="button" class="btn ghost setbtn" id="btn-set"><span class="fh">⚙️ الإعدادات</span><span class="fsum" id="set-sum" hidden></span></button>
+    <button type="button" class="btn ghost setbtn" id="btn-guide"><span class="fh">📖 الشرح</span></button>
   </div>
-  <button type="button" class="btn ghost setbtn" id="btn-set"><span class="fh">⚙️ الإعدادات</span><span class="fsum" id="set-sum"></span></button>
   <div class="npk" id="setmodal" hidden><div class="npp wide"><div class="nph"><b>⚙️ الإعدادات</b><button type="button" class="npx" id="set-x" aria-label="إغلاق">✕</button></div>
   <div class="bankbox"><span id="bank-left">—</span><button class="btn ghost small" id="btn-bankreset" type="button">إعادة ضبط الأسئلة</button></div>
   <div class="settings">
@@ -1521,7 +1525,6 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
       <span class="setn dim">يُحفظ تلقائياً مكانك للعبة القادمة</span></div>
   </div>
   </div></div>
-  <button type="button" class="btn ghost setbtn" id="btn-guide"><span class="fh">📖 شرح اللعبة</span><span class="fsum">جولة تفاعلية قصيرة · جرّب بنفسك</span></button>
 </section>
 
 <!-- ===== 4ب. التحدّي الفردي ===== -->
@@ -1585,7 +1588,7 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   <p class="expl" id="expl"></p>
   <p class="src" id="src"></p>
   <button class="bkbtn" id="btn-book" type="button">📖 عرض من الكتاب</button>
-  <button class="btn ghost" id="btn-next">التالي <span class="spk">⟵ مسافة</span></button>
+  <button class="btn ghost" id="btn-next">التالي</button>
 </section>
 
 <!-- ===== 7. لوحة النتائج ===== -->
@@ -1618,7 +1621,7 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   <h2 class="h2" id="bet-who"></h2>
   <div id="bet-gate" class="betbox">
     <p class="h3">ليبتعد باقي الفرق عن الشاشة، ويقترب هذا الفريق وحده</p>
-    <button class="btn" id="btn-bet-show" type="button">نحن وحدنا — اعرض الرهان <span class="spk">⟵ مسافة</span></button>
+    <button class="btn" id="btn-bet-show" type="button">نحن وحدنا — اعرض الرهان</button>
     <p class="hint" id="bet-mp"></p>
   </div>
   <div id="bet-pick" class="betbox">
@@ -1634,7 +1637,7 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
   <p class="kicker">🎲 رهان الختام</p>
   <h2 class="h2">كشف الرهانات</h2>
   <div class="board" id="betrev"></div>
-  <button class="btn" id="btn-betwin" type="button" style="visibility:hidden">أعلنوا الفائز <span class="spk">⟵ مسافة</span></button>
+  <button class="btn" id="btn-betwin" type="button" style="visibility:hidden">أعلنوا الفائز</button>
 </section>
 
 <!-- ===== 8. الفائز ===== -->
@@ -1690,7 +1693,7 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
       <div class="wside">
         <div class="wres" id="wres"></div>
         <div class="wpick" id="wpick"></div>
-        <button class="btn" id="wgo" type="button">متابعة <span class="spk">⟵ مسافة</span></button>
+        <button class="btn" id="wgo" type="button">متابعة</button>
         <div class="wleg" id="wleg"></div>
       </div>
     </div>
@@ -14158,7 +14161,8 @@ const SLOW_MUL=0.9;        // سؤال من انتهى وقته دون إجاب�
 const EASY_PLUS=5;         // ثوانٍ إضافية في التحدّي الفردي السهل
 const SN_GAIN=50,SN_LOSS=50;   // 🎯 السرقة: صح +٥٠ للسارق، وخطأ −٥٠
 const LOOK=3;              // مهلة رؤية الإجابات بعد عرضها، ثم يبدأ المؤقّت (ثوانٍ)
-const WHEEL_AUTO=3;        // تدور العجلة تلقائياً، ثم تُغلق بعد ظهور النتيجة (ثوانٍ)
+const WHEEL_AUTO=2;        // تدور العجلة وحدها ثم تُغلق بعد النتيجة، بلا زرّ ولا عدّاد ظاهر (ثوانٍ)
+const BOARD_AUTO=5;        // لوحة ترتيب الجولة تنتقل وحدها (ثوانٍ)
 const SN_GUARD=3;          // حماية السؤال من السرقة من بداية المؤقّت (ثوانٍ)
 const PASS_PTS=50;         // ↪️ تمرير السؤال: صح +٥٠ لمن مُرّر إليه، وخطأ ينقل ٥٠ منه إلى من مرّره
 const SN_TIME=10;          // وقت السارق (ثوانٍ، ويُضاف إليه وقت المطوّر)
@@ -15403,10 +15407,7 @@ function spinWheel(kind,p){
     drawWheel(W,start);
     let lastSeg=segAt(start),done=false,idle=null,started=false;
     const ptr=$(".wptr");
-    /* زرّ العجلة بعدّ تنازلي، ثم يعمل وحده */
-    const countBtn=(lab,fn)=>{let n=WHEEL_AUTO;clearTimeout(idle);
-      const t=()=>{if(done)return;if(n<=0){fn();return;}
-        $("#wgo").innerHTML=`${lab} (${ar(n)}) <span class="spk">⟵ مسافة</span>`;n--;idle=setTimeout(t,1000);};t();};
+    const later=fn=>{clearTimeout(idle);idle=setTimeout(fn,WHEEL_AUTO*1000);};
     const finish=()=>{if(done)return;done=true;clearTimeout(idle);cancelAnimationFrame(wFlash);
       box.className="";G.wheelContinue=null;res(s);};
     let t0=performance.now();
@@ -15431,8 +15432,8 @@ function spinWheel(kind,p){
         if(k<60&&!done)wFlash=requestAnimationFrame(glow);};glow();
       const allowGo=()=>{
         if(G.fastWheel){G.wheelContinue=finish;idle=setTimeout(finish,200);return;}
-        setTimeout(()=>{if(done)return;$("#wgo").style.visibility="visible";G.wheelContinue=finish;},500);
-        countBtn("متابعة",finish);
+        setTimeout(()=>{if(done)return;G.wheelContinue=finish;},500);
+        later(finish);
       };
       if(!r.pick)return allowGo();
       /* شريحة فيها اختيار: خطف من فريق، أو هديّة لفريق، أو صندوق من ثلاثة */
@@ -15474,8 +15475,8 @@ function spinWheel(kind,p){
     const go=()=>{if(started)return;started=true;clearTimeout(idle);G.wheelContinue=null;
       $("#wgo").style.visibility="hidden";wr.textContent="";wr.className="wres";requestAnimationFrame(n=>{t0=n;step(n);});};
     if(G.fastWheel)go();
-    else{wr.innerHTML=`<span style="font-size:.72em">${esc(WHEEL_INTRO[kind])}</span>`+`<small>تدور وحدها بعد ${ar(WHEEL_AUTO)} ثوانٍ</small>`;wr.className="wres pop";
-      $("#wgo").style.visibility="visible";G.wheelContinue=go;countBtn("دوّر العجلة",go);}
+    else{wr.innerHTML=`<span style="font-size:.72em">${esc(WHEEL_INTRO[kind])}</span>`;wr.className="wres pop";
+      G.wheelContinue=go;later(go);}
   });
 }
 
@@ -15533,7 +15534,7 @@ function reveal(pi,ok,chosen,info){
     $("#expl").textContent=q.e;
     $("#src").textContent="المصدر: "+q.s;
     G.bkQ=q;$("#btn-book").hidden=!hasBook(q);
-    $("#btn-next").innerHTML=((G.solo&&!ok)?"النتيجة":"التالي")+' <span class="spk">⟵ مسافة</span>';
+    $("#btn-next").innerHTML=(G.solo&&!ok)?"النتيجة":"التالي";
     G.phase="rev";G.busy=false;
   },900);
 }
@@ -15635,6 +15636,17 @@ function showBoard(){
     b.appendChild(d);
   });
   S.reveal();show("s-board");$("#strip").style.display="none";G.busy=false;
+  autoBoard(BOARD_AUTO*1000);
+}
+let boardT=null;
+/* ينتقل للسؤال التالي وحده، وينتظر إن كانت نافذة مفتوحة (الإعدادات، الشرح، الجوالات…) */
+function autoBoard(ms){
+  clearTimeout(boardT);
+  boardT=setTimeout(()=>{
+    if(!$("#s-board").classList.contains("on"))return;
+    if(document.hidden||$(OVER+",#bk.on,.npk:not([hidden])"))return autoBoard(1000);
+    $("#btn-cont").click();
+  },ms);
 }
 
 /* ==================== سؤال الحسم عند التعادل ==================== */
@@ -15903,7 +15915,7 @@ function buildGuide(host){
       d.innerHTML=`<div class="gd-btns">${A.map((a,i)=>`<button class="gd-b" data-k="${i}">${a[0]}</button>`).join("")}</div><div class="gd-out">اضغط على بطاقة</div>`;
       d.onclick=e=>{const k=e.target.dataset.k;if(k==null)return;d.querySelectorAll(".gd-b").forEach(b=>b.classList.toggle("on",b.dataset.k===k));d.querySelector(".gd-out").textContent=A[k][1];};}},
    {i:"⌨️",tab:"المفاتيح",h:"اختصارات لوحة المفاتيح",pts:[],
-    demo(d){const K=[["١–٤","الإجابة"],["٥ ٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"],["مسافة","اعرض / التالي / متابعة"]];
+    demo(d){const K=[["١–٤","الإجابة"],["٥ ٦ ٧ ٨ ٩","المساعدات"],["٠","السرقة"]];
       d.innerHTML=`<div class="gd-keys">${K.map(k=>`<div class="gd-key"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>`;d.style.border="0";d.style.background="none";}},
    {i:"📱",tab:"الجوالات",h:"العبوا بجوالاتكم",pts:["١ امسحوا الباركود (في شاشة السباق)","٢ اختاروا فريقكم أو اسمكم","٣ في دوركم: السؤال والمساعدات على جوالكم","🎯 في دور غيركم: السرقة · ورهان الختام سرّيّ"],demo:null}
   ];
@@ -16355,7 +16367,7 @@ $("#btn-go").onclick=()=>{
 $("#btn-show").onclick=showOpts;
 $("#sn-x").onclick=closeSnatch;
 $("#btn-next").onclick=advance;
-$("#btn-cont").onclick=()=>{if(G.busy)return;G.busy=true;S.tick();$("#strip").style.display="";nextRound();};
+$("#btn-cont").onclick=()=>{if(G.busy)return;clearTimeout(boardT);G.busy=true;S.tick();$("#strip").style.display="";nextRound();};
 $("#btn-again").onclick=()=>{S.tick();syncStartNo();buildLens();show("s-lobby");};
 $("#btn-reset").onclick=()=>{G.running=false;G.busy=false;G.reached=false;G.tb=null;
   $("#strip").innerHTML="";show("s-count");};
