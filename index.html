@@ -360,6 +360,7 @@ html[data-theme="light"] .pickbg{color:rgba(20,35,29,.12)}
   pointer-events:none;opacity:0;transition:opacity .35s;padding:0 2rem;text-align:center;
   line-height:1.2;overflow:hidden;filter:blur(.5px)}
 .pickbg.on{opacity:1}
+.pickbg{display:none}   /* لا يظهر أثر الإجابة المختارة خلف السؤال */
 .pickbg.small{font-size:clamp(1.1rem,2.4vw,2.2rem)}
 .opt.picked{border-color:currentColor;box-shadow:0 0 2.4rem rgba(201,162,39,.5);
   background:rgba(201,162,39,.16);opacity:1!important;transform:scale(1.015)}
@@ -1391,6 +1392,25 @@ html[data-theme="light"] :is(.dteam .dn,#turnbar b){color:color-mix(in srgb,var(
 /* اختيار الكتاب في شاشة الإعداد ٣ */
 .bookpick{display:flex;flex-direction:column;align-items:center;gap:.3rem;max-width:100%}
 .bookpick .seg{flex-wrap:wrap;justify-content:center}
+/* خلفية العجلة مصمتة: لا يظهر خلفها السؤال ولا إجاباته */
+#wheel,html[data-theme="light"] #wheel{background:#07121B}
+html[data-theme="light"] #wheel{background:#F6F2E7}
+/* شاشة قصيرة: لا يغطّي زرّ الشاشة الكاملة زرّ الإغلاق */
+@media (max-height:500px){#help .dhead,#bk .dhead,#dev .dhead{padding-inline-end:6rem}}
+/* شاشة قصيرة بالعرض: عند الاختيار تكون العجلة بجانب الأسماء حتى تظهر كلها */
+@media (orientation:landscape) and (max-height:500px){
+  #wheel:has(.wpick.on) .wbox{padding-block:.3rem;gap:.2rem}
+  #wheel:has(.wpick.on) .wtitle{font-size:1.4rem}
+  #wheel:has(.wpick.on) .wsub{font-size:.9rem}
+  #wheel:has(.wpick.on) .wmain{flex-direction:row;gap:1rem;max-width:100%}
+  #wheel:has(.wpick.on) .wwrap{width:min(62vh,34vw);height:min(62vh,34vw)}
+  #wheel:has(.wpick.on) .wside{flex:1 1 0;min-width:0;gap:.2rem}
+  #wheel:has(.wpick.on) .wres{font-size:1.1rem}
+  #wheel .wpick.on{gap:.3rem}
+  #wheel .wpq{font-size:1rem}
+  #wheel .wpick .wpb{min-width:0;flex:1 1 42%;font-size:.95rem;padding:.25rem .4rem}
+}
+@media (orientation:portrait) and (max-height:640px){#wheel:has(.wpick.on) .wwrap{width:30vh;height:30vh}#wheel .wpick .wpb{padding-block:.3rem}}
 </style>
 </head>
 <body>
@@ -14617,9 +14637,17 @@ function elapsedNow(){
   const left=tPaused?tLeft:Math.max(0,tEnd-performance.now());
   return Math.max(0,(tTot*1000-left)/1000)+(G.inExtra?G.tBase||0:0);
 }
+/* قبل عجلة العقبة: تُعرض الإجابة الصحيحة على السؤال نفسه */
+const RISK_SHOW=3000;
+function showRight(){
+  $$("#opts .opt").forEach((el,j)=>{if(G.map[j]===G.q.a){el.classList.remove("dim","killed");el.classList.add("right");}});
+  setTurnbar(`الإجابة الصحيحة: <b>${esc(G.q.o[G.q.a])}</b>`);
+}
 /* سقوط في العقبة: الحصانة تُعفي من العجلة مرة واحدة */
 async function riskFall(p){
   p.fell++;
+  showRight();
+  await new Promise(r=>setTimeout(r,G.fastWheel?100:RISK_SHOW));
   if(immune(p)){
     S.aid();
     G.lastWheel={full:"🛡️ الحصانة أعفته من العجلة"};G.wheelLog.push({name:p.name,lab:"الحصانة",loss:0,w:"risk"});
@@ -15070,7 +15098,7 @@ function spinWheel(kind,p){
     const go=()=>{if(started)return;started=true;clearTimeout(idle);G.wheelContinue=null;
       $("#wgo").style.visibility="hidden";wr.textContent="";wr.className="wres";requestAnimationFrame(n=>{t0=n;step(n);});};
     if(G.fastWheel)go();
-    else{G.wheelContinue=go;later(go);}
+    else{G.wheelContinue=go;if(kind==="risk")idle=setTimeout(go,700);else later(go);}
   });
 }
 
